@@ -60,3 +60,21 @@ svg.ok { color: var(--sf-accent); }
 .copilot-plan li { min-width:0; transition:border-color .18s ease, transform .18s ease; }
 @media (hover:hover) { .copilot-plan li:hover { border-color:var(--sf-primary); transform:translateY(-2px); } }
 @media (prefers-reduced-motion:reduce) { .copilot-plan li { transition:none; } .copilot-plan li:hover { transform:none; } }
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 560px) {
+  .copilot, .copilot-heading, .copilot-plan,
+  .copilot-plan li, .insight-overview {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .copilot-heading > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
