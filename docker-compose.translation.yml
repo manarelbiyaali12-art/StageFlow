@@ -1,0 +1,17 @@
+# Optional local translation. No published port; only public offer/company text is sent.
+services:
+  backend:
+    environment:
+      TRANSLATION_ENABLED: "true"
+    networks: [web, data, translation]
+  translator:
+    image: ${LIBRETRANSLATE_IMAGE:-libretranslate/libretranslate:v1.9.3}
+    environment:
+      LT_LOAD_ONLY: en,fr,ar,es
+      LT_DISABLE_WEB_UI: "true"
+      LT_CHAR_LIMIT: "24000"
+    networks: [translation]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+networks:
+  translation: {}

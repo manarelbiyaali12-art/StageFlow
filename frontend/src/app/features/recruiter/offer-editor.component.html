@@ -1,0 +1,86 @@
+<div class="page editor">
+  <a class="small muted back" routerLink="/recruiter/offers"><svg lucideIcon="arrow-left" [size]="15"></svg>{{ 'nav.offers' | t }}</a>
+  <div class="page-head"><div><h1>{{ (id() ? 'Edit offer' : 'New internship offer') | sfText }}</h1>
+    @if (existing(); as e) { <p class="row" style="--gap:6px">{{ 'ui.3aa1d93d613d' | t }} <sf-status kind="offer" [status]="e.offer.status" /></p> } @else { <p>{{ 'ui.48f3aaf3ec00' | t }}</p> }</div></div>
+
+  <ol class="steps">
+    @for (s of steps; track s; let i = $index) {
+      <li [class.active]="i === step()" [class.done]="i < step()"><button type="button" (click)="goTo(i)"><span>{{ i < step() ? '✓' : i + 1 }}</span>{{ s | sfText }}</button></li>
+    }
+  </ol>
+
+  <form class="card body" [formGroup]="form" (ngSubmit)="$event.preventDefault()">
+    @switch (step()) {
+      @case (0) {
+        <div class="grid grid-2">
+          <div class="field full"><label for="o-title">{{ 'ui.768e0c1c6957' | t }}</label><input id="o-title" class="input" formControlName="title" [placeholder]="'ui.ec9f6b85057b' | t" />
+            @if (bad('title')) { <span class="error">{{ 'ui.eacf382e0445' | t }}</span> }</div>
+          <div class="field full"><label for="o-sum">{{ 'ui.12b71c3e0fe5' | t }}</label><input id="o-sum" class="input" formControlName="summary" maxlength="280" [placeholder]="'ui.98049a33a99e' | t" />
+            <span class="hint tnum">{{ form.controls.summary.value.length }}/280</span>@if (bad('summary')) { <span class="error">{{ 'ui.fd6df7d74dde' | t }}</span> }</div>
+          <div class="field"><label for="o-cat">{{ 'genesis.twin.domain' | t }}</label><select id="o-cat" class="select" formControlName="categoryId"><option value="">{{ 'ui.349ac8fb67f7' | t }}</option>
+            @for (c of catalog.categories(); track c.id) { <option [value]="c.id">{{ (c.name) | sfText }}</option> }</select></div>
+          <div class="field"><label for="o-type">{{ 'match.crit.type' | t }}</label><select id="o-type" class="select" formControlName="type">
+            @for (t of types; track t) { <option [value]="t">{{ typeLabel[t] }}</option> }</select></div>
+        </div>
+      }
+      @case (1) {
+        <div class="stack">
+          <div class="field"><label for="o-desc">{{ 'ui.55f8ebc805e6' | t }}</label><textarea id="o-desc" class="textarea" rows="7" formControlName="description" [placeholder]="'ui.5f04160aa687' | t"></textarea>
+            @if (bad('description')) { <span class="error">{{ 'ui.51686eccfdb7' | t }}</span> }</div>
+          <div class="field"><label for="o-mis">{{ 'ui.323ea30c1dcc' | t }} <span class="muted">{{ 'ui.37140e0305d0' | t }}</span></label><textarea id="o-mis" class="textarea" rows="5" formControlName="missions"></textarea></div>
+          <div class="field"><label for="o-req">{{ 'ui.56663729aef0' | t }} <span class="muted">{{ 'ui.37140e0305d0' | t }}</span></label><textarea id="o-req" class="textarea" rows="4" formControlName="requirements"></textarea></div>
+        </div>
+      }
+      @case (2) {
+        <div class="stack">
+          <div class="field"><label for="o-lvl">{{ 'ui.1babce7c955e' | t }}</label><select id="o-lvl" class="select" formControlName="level" style="max-width:260px">
+            @for (l of levels; track l) { <option [value]="l">{{ levelLabel[l] }}</option> }</select></div>
+          <div class="field"><label>{{ 'match.crit.skills' | t }} <span class="muted">{{ 'ui.ed6a5287b113' | t }}</span></label>
+            <div class="input-icon"><svg lucideIcon="search"></svg><input class="input" [ngModel]="skillQ()" (ngModelChange)="skillQ.set($event)" [ngModelOptions]="{ standalone: true }" [placeholder]="'ui.ebd6a42f205e' | t" [attr.aria-label]="'genesis.universe.search' | t" /></div>
+            @if (skillQ()) { <div class="suggest">@for (s of suggestions(); track s.id) { <button type="button" class="chip" (click)="addSkill(s.id, s.name)"><svg lucideIcon="plus"></svg>{{ s.name }}</button> }</div> }
+          </div>
+          <ul class="skill-list">
+            @for (s of skills(); track s.skillId) {
+              <li><strong class="small grow">{{ s.name }}</strong>
+                <div class="segmented"><button type="button" [class.active]="s.required" (click)="toggleReq(s.skillId, true)">{{ 'ui.f84358ae4733' | t }}</button><button type="button" [class.active]="!s.required" (click)="toggleReq(s.skillId, false)">{{ 'ui.461a4cf5c537' | t }}</button></div>
+                <button class="btn icon sm ghost" type="button" (click)="removeSkill(s.skillId)" [attr.aria-label]="'Remove ' + s.name"><svg lucideIcon="x" [size]="14"></svg></button></li>
+            } @empty { <li class="muted small">{{ 'ui.9852bf12c4e9' | t }}</li> }
+          </ul>
+        </div>
+      }
+      @case (3) {
+        <div class="grid grid-3">
+          <div class="field"><label for="o-city">{{ 'ui.4271627f4f0b' | t }}</label><input id="o-city" class="input" formControlName="city" />@if (bad('city')) { <span class="error">{{ 'ui.fd6df7d74dde' | t }}</span> }</div>
+          <div class="field"><label for="o-mode">{{ 'ui.70b0f86ed005' | t }}</label><select id="o-mode" class="select" formControlName="workMode">@for (m of modes; track m) { <option [value]="m">{{ modeLabel[m] }}</option> }</select></div>
+          <div class="field"><label for="o-dur">{{ 'ui.9ba77b30754a' | t }}</label><input id="o-dur" class="input" type="number" min="1" max="12" formControlName="durationMonths" />@if (bad('durationMonths')) { <span class="error">{{ 'ui.61b9795ee3eb' | t }}</span> }</div>
+          <div class="field"><label for="o-sti">{{ 'ui.64d76fe4f98f' | t }}</label><input id="o-sti" class="input" type="number" min="0" formControlName="stipendMad" [placeholder]="'ui.a9ff608a1641' | t" /></div>
+          <div class="field"><label for="o-pos">{{ 'ui.cd4683fadf70' | t }}</label><input id="o-pos" class="input" type="number" min="1" max="50" formControlName="positions" /></div>
+          <div class="field"><label for="o-start">{{ 'ui.ff99f5b5f794' | t }}</label><input id="o-start" class="input" type="date" formControlName="startDate" /></div>
+          <div class="field"><label for="o-dl">{{ 'ui.da3b4b44df8e' | t }}</label><input id="o-dl" class="input" type="date" formControlName="deadline" [min]="today" />@if (bad('deadline')) { <span class="error">{{ 'ui.7c080dc4e7c8' | t }}</span> }</div>
+        </div>
+      }
+      @case (4) {
+        @let v = form.getRawValue();
+        <div class="preview stack">
+          <span class="eyebrow">{{ 'ui.ed3e4f025fb9' | t }}</span>
+          <h2>{{ v.title || 'Untitled offer' }}</h2>
+          <p class="muted">{{ v.summary }}</p>
+          <div class="row small" style="--gap:14px"><span>📍 {{ v.city }}</span><span>{{ modeLabel[v.workMode] }}</span><span>{{ v.durationMonths }} {{ 'ui.f1494311e45e' | t }}</span><span>{{ levelLabel[v.level] }}</span>
+            <span>{{ v.stipendMad ? (v.stipendMad | number) + ' ' + ('MAD/month' | sfText) : ('Unpaid' | sfText) }}</span><span>{{ 'ui.dddbe74b7928' | t }} {{ v.deadline | date: 'mediumDate' : undefined : displayLanguage() }}</span></div>
+          <div class="row" style="--gap:6px">@for (s of skills(); track s.skillId) { <span class="tag" [class.req]="s.required">{{ s.name }}</span> }</div>
+          <hr class="divider" /><p class="pre-line small">{{ v.description }}</p>
+        </div>
+      }
+    }
+  </form>
+
+  <div class="row between foot">
+    <button class="btn ghost" type="button" (click)="goTo(step() - 1)" [disabled]="step() === 0">{{ 'common.back' | t }}</button>
+    <div class="row">
+      <button class="btn" type="button" (click)="save(false)" [disabled]="saving()"><svg lucideIcon="save"></svg>{{ (id() ? 'Save changes' : 'Save draft') | sfText }}</button>
+      @if (step() < 4) { <button class="btn primary" type="button" (click)="goTo(step() + 1)">{{ 'common.continue' | t }}<svg lucideIcon="arrow-right"></svg></button> }
+      @else if (canPublish()) { <button class="btn primary" type="button" (click)="save(true)" [disabled]="saving()"><svg lucideIcon="rocket"></svg>{{ 'ui.27ce7480927f' | t }}</button> }
+    </div>
+  </div>
+</div>
+

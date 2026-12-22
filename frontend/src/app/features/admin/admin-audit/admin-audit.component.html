@@ -1,0 +1,14 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'nav.audit' | t }}</h1><p>{{ 'ui.61ca99b977f0' | t }}</p></div></div>
+  @if (!page()) { <div class="card"><sf-skeleton [lines]="10" /></div> } @else {
+    <div class="table-wrap"><table class="table"><thead><tr><th>{{ 'ui.769bb19e615b' | t }}</th><th>{{ 'ui.cbd19b5c397e' | t }}</th><th>{{ 'ui.97c89a4d6630' | t }}</th><th>{{ 'ui.61ad50a9b918' | t }}</th><th>{{ 'ui.dc3decbb9384' | t }}</th></tr></thead>
+      <tbody>@for (a of page()!.content; track a.id) {
+        <tr><td class="small tnum">{{ a.createdAt | date: 'd MMM HH:mm:ss' : undefined : displayLanguage() }}</td><td class="small">{{ a.actorEmail ?? 'system' }}</td><td><code>{{ a.action }}</code></td>
+          <td class="small">{{ a.targetType }}{{ a.targetId ? ' #' + a.targetId : '' }}</td><td class="small muted">{{ a.details }}</td></tr>
+      }</tbody></table></div>
+    <div class="row" style="justify-content:center; margin-top:14px">
+      <button class="btn sm" type="button" [disabled]="page()!.page === 0" (click)="load(page()!.page - 1)">{{ 'ui.56b079aca818' | t }}</button>
+      <button class="btn sm" type="button" [disabled]="page()!.page + 1 >= page()!.totalPages" (click)="load(page()!.page + 1)">{{ 'ui.63f34dd21172' | t }}</button></div>
+  }
+</div>
+  

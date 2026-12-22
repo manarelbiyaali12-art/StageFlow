@@ -1,0 +1,110 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'insights.title' | t }}</h1><p>{{ 'insights.subtitle' | t }}</p></div>
+    <a class="btn" routerLink="/student/profile"><svg lucideIcon="pencil"></svg>{{ 'copilot.profile' | t }}</a><button type="button" class="btn" [disabled]="loading()" (click)="reload()"><svg lucideIcon="rotate-ccw"></svg>{{ 'insights.refresh' | t }}</button></div>
+  @if (gap() && profile()) {
+    @let g = gap()!;
+    <section class="insight-overview" [attr.aria-label]="'insights.title' | t">
+      <div class="card overview-stat"><svg lucideIcon="briefcase" [size]="20"></svg><span>{{ 'insights.offers' | t }}</span><strong>{{ g.offersAnalyzed }}</strong></div>
+      <div class="card overview-stat"><svg lucideIcon="circle-check" [size]="20"></svg><span>{{ 'insights.matched' | t }}</span><strong>{{ g.strengths.length }}</strong></div>
+      <div class="card overview-stat"><svg lucideIcon="flag" [size]="20"></svg><span>{{ 'insights.gaps' | t }}</span><strong>{{ g.missing.length }}</strong></div>
+    </section>
+    @if (!g.offersAnalyzed) { <p class="card" role="status">{{ 'insights.noOffers' | t }}</p> }
+    <section class="card copilot" aria-labelledby="copilot-title">
+      <div class="copilot-heading"><div><span class="eyebrow">{{ 'insights.brand' | t }}</span><h2 id="copilot-title">{{ 'copilot.title' | t }}</h2><p class="small muted">{{ 'copilot.description' | t: {count:g.offersAnalyzed} }}</p></div><span class="tag">{{ 'copilot.rules' | t }}</span></div>
+      <div class="row copilot-controls" role="group" [attr.aria-label]="'copilot.horizon' | t">
+        @for (w of [2,4,8,12]; track w) { <button type="button" class="btn sm" [class.primary]="weeks() === w" [attr.aria-pressed]="weeks() === w" (click)="setWeeks(w)">{{ 'copilot.weeks' | t: {count:w} }}</button> }
+      </div>
+      <ol class="copilot-plan">
+        @for (step of plan(); track step.skillId) { <li><span class="week">{{ 'copilot.week' | t: {count:step.week} }}</span><div><strong>{{ step.name }}</strong><p class="small muted">{{ 'copilot.demand' | t: {count:step.demand} }}</p><progress class="demand-meter" [value]="step.demand" [max]="g.offersAnalyzed" [attr.aria-label]="step.name + ' · ' + demandPercent(step.demand, g.offersAnalyzed) + '%'"></progress><p class="small">{{ 'copilot.task' | t: {skill:step.name} }}</p></div></li> }
+        @empty { <li>{{ 'copilot.empty' | t }}</li> }
+      </ol>
+      <div class="row"><a class="btn" routerLink="/student/profile">{{ 'copilot.profile' | t }}</a><a class="btn" routerLink="/student/explore">{{ 'copilot.explore' | t }}</a></div>
+      <p class="xsmall muted">{{ 'copilot.limit' | t }}</p>
+    </section>
+    <section class="card universe" aria-labelledby="universe-title">
+      <div class="card-head"><div><span class="eyebrow">{{ 'ui.8f76255ffc25' | t }}</span><h2 id="universe-title">{{ 'genesis.universe.title' | t }}</h2><p class="small muted">{{ 'genesis.universe.limit' | t }}</p></div></div>
+      <div class="twin-summary"><div><span>{{ 'genesis.universe.declared' | t }}</span><strong>{{ profile()!.skills.length }}</strong></div><div><span>{{ 'insights.offers' | t }}</span><strong>{{ scenarioOffers().length }}</strong></div><div><span>{{ 'genesis.universe.nodes' | t }}</span><strong>{{ universe().length }}</strong></div></div>
+      <section class="twin-facts" aria-labelledby="twin-facts-title">
+        <h3 id="twin-facts-title">{{ 'genesis.twin.facts' | t }}</h3>
+        <p class="small muted">{{ 'genesis.twin.note' | t }}</p>
+        <dl>
+          @if (profile()!.headline) { <div><dt>{{ 'genesis.twin.headline' | t }}</dt><dd>{{ profile()!.headline }}</dd></div> }
+          @if (profile()!.university) { <div><dt>{{ 'genesis.twin.university' | t }}</dt><dd>{{ profile()!.university }}</dd></div> }
+          @if (profile()!.degree) { <div><dt>{{ 'genesis.twin.degree' | t }}</dt><dd>{{ profile()!.degree }}</dd></div> }
+          @if (profile()!.domain) { <div><dt>{{ 'genesis.twin.domain' | t }}</dt><dd>{{ profile()!.domain!.name }}</dd></div> }
+          @if (profile()!.availableFrom) { <div><dt>{{ 'genesis.twin.available' | t }}</dt><dd>{{ profile()!.availableFrom }}</dd></div> }
+          @if (profile()!.preferredCities.length) { <div><dt>{{ 'genesis.twin.cities' | t }}</dt><dd>{{ profile()!.preferredCities.join(', ') }}</dd></div> }
+          @if (profile()!.languages) { <div><dt>{{ 'genesis.twin.languages' | t }}</dt><dd>{{ profile()!.languages }}</dd></div> }
+          <div><dt>{{ 'genesis.twin.resumes' | t }}</dt><dd>{{ profile()!.resumes.length }}</dd></div>
+        </dl>
+        <a class="btn sm" routerLink="/student/profile">{{ 'copilot.profile' | t }}</a>
+      </section>
+      @if (scenarioLoading()) { <p role="status">{{ 'insights.loading' | t }}</p> }
+      @if (scenarioError()) { <p role="alert">{{ 'copilot.error' | t }}</p><button class="btn" type="button" (click)="loadScenario()">{{ 'common.retry' | t }}</button> }
+      <label for="universe-query">{{ 'genesis.universe.search' | t }}</label>
+      <input id="universe-query" class="input" #query [value]="universeQuery()" (input)="universeQuery.set(query.value)" />
+      <div class="universe-grid">
+        <div class="universe-nodes" role="group" [attr.aria-label]="'genesis.universe.nodes' | t">
+          @for (n of visibleUniverse(); track n.id) { <button class="btn sm universe-node" type="button" [class.primary]="selectedSkill()?.id === n.id" [attr.aria-pressed]="selectedSkill()?.id === n.id" (click)="universeSelection.set(n.id)"><span class="skill-dot" [class.owned]="n.level !== null"></span>{{ n.name }} <small>{{ n.offers.length }}</small></button> } @empty { <p>{{ 'insights.noData' | t }}</p> }
+        </div>
+        <div class="universe-detail" aria-live="polite">
+          @if (selectedSkill(); as n) {
+            <h3>{{ n.name }}</h3><p class="small">{{ (n.level !== null ? 'genesis.universe.declared' : 'genesis.universe.notDeclared') | t }} @if (n.level !== null) { · {{ levelLabel(n.level) }} }</p>
+            @if (n.family) { <span class="tag">{{ familyLabel(n.family) }}</span> }
+            <div class="universe-edges">@for (o of n.offers; track o.id) { <a [routerLink]="['/internships',o.id]" class="universe-edge"><span>{{ o.title }}</span><small>{{ (o.required ? 'genesis.universe.required' : 'genesis.universe.optional') | t }}</small></a> } @empty { <p class="muted">{{ 'insights.noData' | t }}</p> }</div>
+          } @else { <p>{{ 'genesis.universe.select' | t }}</p> }
+        </div>
+      </div>
+      <a class="btn" routerLink="/student/profile">{{ 'copilot.profile' | t }}</a>
+    </section>
+    <section class="card genesis-scenario" aria-labelledby="scenario-title">
+      <div class="card-head"><div><span class="eyebrow">{{ 'ui.d83260b930d4' | t }}</span><h2 id="scenario-title">{{ 'genesis.scenario.title' | t }}</h2><p class="small muted">{{ 'genesis.scenario.limit' | t }}</p></div></div>
+      @if (scenarioLoading()) { <p role="status">{{ 'insights.loading' | t }}</p> }
+      @else if (scenarioError()) { <button type="button" class="btn" (click)="loadScenario()">{{ 'common.retry' | t }}</button> }
+      @else {
+        <p class="small muted">{{ 'genesis.scenario.scope' | t: {count:scenarioOffers().length,total:scenarioTotal()} }}</p>
+        <div class="row scenario-skills" role="group" [attr.aria-label]="'genesis.scenario.title' | t">
+          @for (skill of g.missing; track skill.skillId) { <button type="button" class="btn sm" [class.primary]="addedSkills().includes(skill.skillId)" [attr.aria-pressed]="addedSkills().includes(skill.skillId)" (click)="toggleScenario(skill.skillId)">{{ skill.name }}</button> }
+        </div>
+        <p class="scenario-result" aria-live="polite">{{ 'genesis.scenario.new' | t: {count:scenarioNew()} }}</p>
+        @for (offer of scenario(); track offer.id) {
+          <div class="scenario-row"><strong>{{ offer.title }}</strong><span class="tnum">{{ offer.before }}/{{ offer.total }} → {{ offer.after }}/{{ offer.total }}</span><small class="muted">{{ offer.missing.join(', ') }}</small></div>
+        } @empty { <p class="small muted">{{ 'insights.noData' | t }}</p> }
+      }
+    </section>
+    <div class="grid grid-2">
+      <section class="card">
+        <div class="card-head"><div><h3>{{ 'insights.dna' | t }}</h3><p class="xsmall muted">{{ 'insights.dnaHint' | t }}</p></div></div>
+        @if (dna().length >= 3) { <sf-chart kind="radar" [data]="dna()" [max]="5" [height]="300" [ariaLabel]="'insights.dnaHint' | t" /> }
+        @else { <sf-empty icon="radar" [title]="'insights.dnaEmpty' | t" [text]="'insights.dnaEmptyHint' | t" /> }
+        <div class="row" style="--gap:6px">@for (s of strongest(); track s.skillId) { <span class="tag ok">{{ s.name }} · {{ levelLabel(s.level) }}</span> }</div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h3>{{ 'insights.demandTitle' | t }}</h3><p class="xsmall muted">{{ profile()!.domain ? ('insights.demandDomain' | t: {count:g.offersAnalyzed,domain:profile()!.domain!.name}) : ('insights.demandScope' | t: {count:g.offersAnalyzed}) }}</p></div></div>
+        <ul class="demand">
+          @for (s of g.topDemanded; track s.skillId) {
+            <li><span class="name small">{{ s.name }}</span>
+              <span class="bar"><span [style.width.%]="(s.demand / maxDemand()) * 100" [class.owned]="s.owned"></span></span>
+              <span class="tnum xsmall muted">{{ s.demand }}</span>
+              <svg [lucideIcon]="s.owned ? 'circle-check' : 'circle-dashed'" [size]="15" [class.ok]="s.owned" [attr.aria-label]="(s.owned ? 'insights.owned' : 'insights.missing') | t"></svg></li>
+          }
+        </ul>
+        @if (!g.topDemanded.length) { <p class="small muted">{{ 'insights.noData' | t }}</p> }
+        <p class="xsmall muted legend"><svg lucideIcon="circle-check" [size]="12" class="ok"></svg> {{ 'insights.owned' | t }} · <svg lucideIcon="circle-dashed" [size]="12"></svg> {{ 'insights.missing' | t }}</p>
+      </section>
+    </div>
+    <div class="grid grid-3" style="margin-top:16px">
+      <section class="card"><h3>{{ 'insights.skillsToDevelop' | t }}</h3><p class="xsmall muted" style="margin-bottom:10px">{{ 'insights.skillsToDevelopHint' | t }}</p>
+        <div class="row" style="--gap:6px">@for (s of g.missing; track s.skillId) { <span class="tag miss">{{ s.name }} · {{ s.demand }}</span> } @empty { <span class="small muted">{{ (g.offersAnalyzed ? 'insights.noGap' : 'insights.noData') | t }}</span> }</div></section>
+      <section class="card"><h3>{{ 'insights.strengths' | t }}</h3><p class="xsmall muted" style="margin-bottom:10px">{{ 'insights.strengthsHint' | t }}</p>
+        <div class="row" style="--gap:6px">@for (s of g.strengths; track s.skillId) { <span class="tag ok">{{ s.name }} · {{ s.demand }}</span> } @empty { <span class="small muted">{{ 'insights.strengthsEmpty' | t }}</span> }</div></section>
+      <section class="card"><h3>{{ 'insights.coverage' | t }}</h3><p class="xsmall muted" style="margin-bottom:10px">{{ 'insights.coverageHint' | t }}</p>
+        @for (c of coverage(); track c.label) { <div class="cov small"><span>{{ c.label }}</span><span class="tnum">{{ c.value }}%</span></div> } @empty { <p class="small muted">{{ 'insights.noData' | t }}</p> }</section>
+    </div>
+    <section class="card roadmap" style="margin-top:16px">
+      <div class="card-head"><div><h3><svg lucideIcon="map" [size]="16"></svg> {{ 'insights.roadmap' | t }}</h3><p class="xsmall muted">{{ 'insights.roadmapHint' | t }}</p></div></div>
+      <ol>@for (p of g.projectIdeas; track p; let i = $index) { <li><span class="n">{{ i + 1 }}</span><p class="small">{{ p }}</p></li> } @empty { <li class="small muted">{{ (g.offersAnalyzed ? 'insights.noGap' : 'insights.noData') | t }}</li> }</ol>
+    </section>
+  } @else if (loadError()) { <div class="card" role="alert"><p>{{ 'copilot.error' | t }}</p><button type="button" class="btn" (click)="reload()">{{ 'common.retry' | t }}</button></div> } @else { <div class="grid grid-2" role="status" [attr.aria-label]="'insights.loading' | t" aria-busy="true"><div class="card"><sf-skeleton [lines]="8" /></div><div class="card"><sf-skeleton [lines]="8" /></div></div> }
+</div>
+

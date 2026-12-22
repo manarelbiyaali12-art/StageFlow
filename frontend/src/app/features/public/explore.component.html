@@ -1,0 +1,107 @@
+<div [class.page]="inShell" [class.container]="!inShell" [style.padding-top.px]="inShell ? null : 36">
+  <div class="page-head">
+    <div><h1>{{ 'page.explore.title' | t }}</h1><p>{{ 'page.explore.subtitle' | t }}</p></div>
+  </div>
+
+  @if (recos().length) {
+    <section class="recos">
+      <div class="row between"><h3><svg lucideIcon="sparkles" [size]="17" class="spark"></svg>{{ 'sd.recommended' | t }}</h3>
+        <span class="xsmall muted">{{ 'ui.5899e039afee' | t }}</span></div>
+      <div class="reco-row">
+        @for (r of recos(); track r.offer.id) {
+          <a class="reco card hoverable" [routerLink]="['/internships', r.offer.id]">
+            <div class="row between nowrap"><strong class="small sf-reco-title">{{ r.offer.title }}</strong><span class="score tnum">{{ r.score }}</span></div>
+            <span class="xsmall muted">{{ r.offer.company.name }} · {{ r.offer.city }}</span>
+            <span class="xsmall reason" dir="auto">{{ (r.reasons[0]) | sfText }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <div class="layout">
+    <aside class="filters card flat" [attr.aria-label]="'ui.96e578211aa2' | t">
+      <div class="row between"><h3>{{ 'ui.96e578211aa2' | t }}</h3>
+        <button class="btn sm ghost" type="button" (click)="reset()" [disabled]="activeFilters() === 0">{{ 'ui.44c57abd888a' | t }}</button></div>
+      <div class="field"><label for="f-city">{{ 'ui.4271627f4f0b' | t }}</label>
+        <input id="f-city" class="input" [ngModel]="f().city ?? ''" (ngModelChange)="cityInput$.next($event)" [placeholder]="'ui.c2fd37583b96' | t" /></div>
+      <div class="field"><label for="f-cat">{{ 'genesis.twin.domain' | t }}</label>
+        <select id="f-cat" class="select" [ngModel]="f().categoryId ?? ''" (ngModelChange)="set({ categoryId: $event || null })">
+          <option value="">{{ 'ui.3d66ca608b92' | t }}</option>
+          @for (c of catalog.categories(); track c.id) { <option [value]="c.id">{{ (c.name) | sfText }}</option> }
+        </select></div>
+      <div class="field"><label for="f-skill">{{ 'ui.ec9f630c8693' | t }}</label>
+        <select id="f-skill" class="select" [ngModel]="f().skillId ?? ''" (ngModelChange)="set({ skillId: $event || null })">
+          <option value="">{{ 'ui.bdf9409fb3b5' | t }}</option>
+          @for (s of catalog.skills(); track s.id) { <option [value]="s.id">{{ s.name }}</option> }
+        </select></div>
+      <fieldset class="field"><legend class="label">{{ 'ui.70b0f86ed005' | t }}</legend>
+        <div class="row" style="--gap:6px">
+          @for (m of modes; track m) { <button type="button" class="chip" [class.active]="f().workMode === m" (click)="set({ workMode: f().workMode === m ? undefined : m })">{{ workMode[m] }}</button> }
+        </div></fieldset>
+      <fieldset class="field"><legend class="label">{{ 'match.crit.type' | t }}</legend>
+        <div class="row" style="--gap:6px">
+          @for (t of types; track t) { <button type="button" class="chip" [class.active]="f().type === t" (click)="set({ type: f().type === t ? undefined : t })">{{ (t) | sfText }}</button> }
+        </div></fieldset>
+      <div class="field"><label for="f-level">{{ 'match.crit.level' | t }}</label>
+        <select id="f-level" class="select" [ngModel]="f().level ?? ''" (ngModelChange)="set({ level: $event || undefined })">
+          <option value="">{{ 'ui.cb33d8dadc07' | t }}</option>
+          @for (l of levels; track l) { <option [value]="l">{{ level[l] }}</option> }
+        </select></div>
+      <div class="field"><label for="f-dur">{{ 'ui.4e546b5a508e' | t }}</label>
+        <select id="f-dur" class="select" [ngModel]="f().maxDuration ?? ''" (ngModelChange)="set({ maxDuration: $event || null })">
+          <option value="">{{ 'ui.4dbf49b42ca9' | t }}</option><option value="2">{{ 'ui.0fb86b299642' | t }}</option><option value="3">{{ 'ui.f636d47581d0' | t }}</option><option value="6">{{ 'ui.29fba9ed456f' | t }}</option>
+        </select></div>
+      <div class="field"><label for="f-date">{{ 'ui.301777fff418' | t }}</label>
+        <select id="f-date" class="select" [ngModel]="f().postedWithinDays ?? ''" (ngModelChange)="set({ postedWithinDays: $event || null })">
+          <option value="">{{ 'ui.d7854118cda9' | t }}</option><option value="7">{{ 'ui.df833fe88d38' | t }}</option><option value="30">{{ 'ui.6b32985251a1' | t }}</option>
+        </select></div>
+      <label class="check"><input type="checkbox" [ngModel]="!!f().paid" (ngModelChange)="set({ paid: $event || undefined })" />{{ 'ui.88ff3b6d2d71' | t }}</label>
+    </aside>
+
+    <section class="results">
+      <div class="toolbar">
+        <div class="input-icon grow"><svg lucideIcon="search" aria-hidden="true"></svg>
+          <input class="input" [ngModel]="f().q ?? ''" (ngModelChange)="textInput$.next($event)" [placeholder]="'ui.5bb25a7591a0' | t" [attr.aria-label]="'nav.searchShortcut' | t" /></div>
+        <select class="select sort" [ngModel]="f().sort ?? 'recent'" (ngModelChange)="set({ sort: $event })" [attr.aria-label]="'ui.a2a5bdeca939' | t">
+          <option value="recent">{{ 'ui.88ac2cf7230b' | t }}</option><option value="deadline">{{ 'ui.c8323ab35e5f' | t }}</option><option value="stipend">{{ 'ui.9575a200a678' | t }}</option><option value="duration">{{ 'ui.da93563b4e0b' | t }}</option>
+        </select>
+      </div>
+      @if (history().length && !f().q) {
+        <div class="row history" style="--gap:6px"><span class="xsmall muted"><svg lucideIcon="clock" [size]="13"></svg> {{ 'ui.c14c1ce4823f' | t }}</span>
+          @for (h of history(); track h) { <button class="chip" type="button" (click)="set({ q: h })">{{ h }}</button> }
+          <button class="btn sm ghost" type="button" (click)="clearHistory()">{{ 'ui.719ea396ad92' | t }}</button></div>
+      }
+      <p class="small muted count" aria-live="polite">
+        @if (page(); as p) { <strong class="tnum">{{ p.totalElements | number }}</strong> {{ 'ui.d543318b08ce' | t }}{{ p.totalElements === 1 ? '' : 's' }} {{ 'ui.2739bb260ce4' | t }} }
+      </p>
+      <div class="grid grid-2">
+        @if (loading()) {
+          @for (i of [1,2,3,4]; track i) { <div class="card"><sf-skeleton [lines]="5" /></div> }
+        } @else {
+          @for (o of page()?.content ?? []; track o.id) {
+            <sf-offer-card [offer]="o" [favoritable]="isStudent()" [favorite]="favorites().has(o.id)" (toggleFavorite)="toggleFavorite(o)" />
+          }
+        }
+      </div>
+      @if (searchError()) {
+        <div class="card" role="status"><p>{{ 'search.offline' | t }}</p><button type="button" class="btn" (click)="retry()">{{ 'common.retry' | t }}</button></div>
+      }
+      @if (!loading() && !searchError() && page()?.content?.length === 0) {
+        <sf-empty icon="search-x" [title]="'ui.fb4c22406c24' | t" [text]="'ui.2e9a77602034' | t">
+          <button class="btn" type="button" (click)="reset()">{{ 'ui.56553100b028' | t }}</button>
+        </sf-empty>
+      }
+      @if (page(); as p) {
+        @if (p.totalPages > 1) {
+          <nav class="pager row" [attr.aria-label]="'ui.100325b8d6de' | t">
+            <button class="btn sm" type="button" [disabled]="p.page === 0" (click)="set({ page: p.page - 1 }, false)"><svg lucideIcon="chevron-left"></svg>{{ 'ui.50f94286ba30' | t }}</button>
+            <span class="small muted tnum">{{ 'ui.fb06270f7c21' | t }} {{ p.page + 1 }} {{ 'ui.de04fa0e29f9' | t }} {{ p.totalPages }}</span>
+            <button class="btn sm" type="button" [disabled]="p.page + 1 >= p.totalPages" (click)="set({ page: p.page + 1 }, false)">{{ 'ui.bc981983e7f5' | t }}<svg lucideIcon="chevron-right"></svg></button>
+          </nav>
+        }
+      }
+    </section>
+  </div>
+</div>
+

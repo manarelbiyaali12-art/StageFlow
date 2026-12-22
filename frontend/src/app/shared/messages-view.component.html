@@ -1,0 +1,47 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'page.messages.title' | t }}</h1><p>{{ 'ui.951e770705d6' | t }}</p></div></div>
+  <div class="msg card flat">
+    <aside class="list" [class.hidden-mobile]="activeId()">
+      @if (loadingList()) { <div style="padding:16px"><sf-skeleton [lines]="5" [height]="40" /></div> }
+      @for (c of conversations(); track c.id) {
+        <a class="conv" [routerLink]="[base(), c.id]" [class.active]="c.id === activeId()">
+          <sf-avatar [name]="c.counterpartName" [size]="38" />
+          <div class="grow">
+            <div class="row between nowrap"><strong class="truncate">{{ c.counterpartName }}</strong><span class="xsmall muted">{{ c.lastMessageAt | timeAgo }}</span></div>
+            <div class="xsmall muted truncate">{{ c.offerTitle }}</div>
+            <div class="small truncate" [class.unread]="c.unread">{{ c.lastMessage }}</div>
+          </div>
+          @if (c.unread) { <span class="dot" [attr.aria-label]="'ui.07b032b56f7a' | t"></span> }
+        </a>
+      } @empty {
+        @if (!loadingList()) { <div style="padding:16px"><sf-empty icon="messages-square" [title]="'ui.f58811ba5ff5' | t" [text]="'ui.7ae811e65db7' | t" /></div> }
+      }
+    </aside>
+    <section class="thread">
+      @if (thread(); as t) {
+        <header class="row between">
+          <div class="row nowrap">
+            <a class="btn icon sm ghost show-mobile" [routerLink]="base()" [attr.aria-label]="'common.back' | t"><svg lucideIcon="arrow-left" [size]="16"></svg></a>
+            <sf-avatar [name]="t.conversation.counterpartName" [size]="36" />
+            <div><strong>{{ t.conversation.counterpartName }}</strong><div class="xsmall muted">{{ t.conversation.offerTitle }}</div></div>
+          </div>
+        </header>
+        <div class="messages" #scroller>
+          @for (m of t.messages; track m.id) {
+            <div class="bubble-row" [class.mine]="m.mine">
+              <div class="bubble"><p class="pre-line">{{ m.body }}</p><time class="xsmall">{{ m.sentAt | date: (locale.lang === 'en' ? 'MMM d, HH:mm' : 'd MMM HH:mm') : undefined : locale.lang }}</time></div>
+            </div>
+          } @empty { <p class="muted small center">{{ 'ui.5475ea5bc6e3' | t }}</p> }
+        </div>
+        <form class="composer" (ngSubmit)="send()">
+          <label class="sr-only" for="msg">{{ 'ui.68f4145fee7d' | t }}</label>
+          <textarea id="msg" class="textarea" rows="2" [(ngModel)]="draft" name="draft" maxlength="4000" [placeholder]="'ui.24bf2a34e6f4' | t" (keydown.control.enter)="send()"></textarea>
+          <button class="btn primary" type="submit" [disabled]="!draft().trim() || sending()"><svg lucideIcon="send-horizontal"></svg>{{ 'ui.9bc2575c3930' | t }}</button>
+        </form>
+      } @else {
+        <div class="placeholder"><sf-empty icon="message-circle" [title]="'ui.1acb49b8f0d1' | t" [text]="'ui.16c7257909a4' | t" /></div>
+      }
+    </section>
+  </div>
+</div>
+

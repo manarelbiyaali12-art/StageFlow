@@ -1,0 +1,16 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'ui.bc723065f89a' | t }}</h1><p>{{ 'ui.259a472a6c8d' | t }}</p></div>
+    <label class="check small"><input type="checkbox" [ngModel]="reportedOnly()" (ngModelChange)="reportedOnly.set($event)" />{{ 'ui.bf833b0a414d' | t }}</label></div>
+  @if (!items()) { <div class="card"><sf-skeleton [lines]="6" /></div> } @else {
+    <div class="table-wrap"><table class="table"><thead><tr><th>{{ 'ui.3898b9aa0620' | t }}</th><th>{{ 'ui.7a1994999d18' | t }}</th><th>{{ 'ui.bae7d5be7082' | t }}</th><th>{{ 'sd.applications' | t }}</th><th>{{ 'nav.reports' | t }}</th><th>{{ 'offer.PUBLISHED' | t }}</th><th></th></tr></thead>
+      <tbody>@for (o of shown(); track o.id) {
+        <tr><td><a [routerLink]="['/internships', o.id]"><strong class="small">{{ o.title }}</strong></a>@if (o.moderationNote) { <div class="xsmall muted">{{ 'ui.83423c198b60' | t }} {{ o.moderationNote }}</div> }</td>
+          <td class="small">{{ o.companyName }}</td><td><sf-status kind="offer" [status]="o.status" /></td><td class="tnum">{{ o.applications }}</td>
+          <td>@if (o.openReports) { <span class="tag miss">{{ o.openReports }}</span> } @else { <span class="muted">0</span> }</td>
+          <td class="small tnum">{{ o.publishedAt ? (o.publishedAt | date: 'd MMM' : undefined : displayLanguage()) : '—' }}</td>
+          <td><div class="moderation-actions">@if (o.status === 'PUBLISHED') { <button class="btn sm" type="button" (click)="moderate(o, 'PAUSE')">{{ 'ui.781961bc81c2' | t }}</button> }
+            @if (o.status !== 'ARCHIVED') { <button class="btn sm danger" type="button" (click)="moderate(o, 'ARCHIVE')">{{ 'ui.2621c6fd51a5' | t }}</button> }</div></td></tr>
+      }</tbody></table></div>
+  }
+</div>
+  

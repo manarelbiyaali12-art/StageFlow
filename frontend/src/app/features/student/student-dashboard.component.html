@@ -1,0 +1,100 @@
+<div class="page">
+  @if (d(); as d) {
+    <div class="page-head enter">
+      <div><h1>{{ greeting() }}, {{ d.firstName }}</h1><p>{{ 'page.studentDashboard.subtitle' | t }}</p></div>
+      <div class="row"><a class="btn" routerLink="/student/applications"><svg lucideIcon="kanban"></svg>{{ 'sd.tracker' | t }}</a>
+        <a class="btn primary" routerLink="/student/explore"><svg lucideIcon="compass"></svg>{{ 'sd.exploreOffers' | t }}</a></div>
+    </div>
+
+    @if (d.profileCompleteness < 100) {
+      <div class="card profile-cta enter enter-1">
+        <sf-score-ring [score]="d.profileCompleteness" [size]="58" />
+        <div class="grow"><strong>{{ 'sd.profileCta' | t: { p: d.profileCompleteness } }}</strong>
+          <p class="small muted">{{ 'sd.profileCtaHint' | t }}</p></div>
+        <a class="btn primary" routerLink="/student/profile">{{ 'sd.completeProfile' | t }}</a>
+      </div>
+    }
+
+    <div class="grid grid-4 kpis enter enter-1">
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="send"></svg>{{ 'sd.applications' | t }}</span><span class="kpi-value">{{ d.totalApplications }}</span>
+        <span class="kpi-foot">{{ 'sd.inProgress' | t: { n: inProgress() } }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="star"></svg>{{ 'sd.shortlisted' | t }}</span><span class="kpi-value">{{ (d.byStatus['SHORTLISTED'] ?? 0) + (d.byStatus['INTERVIEW_SCHEDULED'] ?? 0) }}</span>
+        <span class="kpi-foot">{{ 'sd.outcomes' | t: { a: d.byStatus['ACCEPTED'] ?? 0, r: d.byStatus['REJECTED'] ?? 0 } }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="message-square-reply"></svg>{{ 'sd.responseRate' | t }}</span><span class="kpi-value">{{ d.responseRate }}%</span>
+        <span class="kpi-foot">{{ 'sd.responseHint' | t }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="calendar-clock"></svg>{{ 'sd.upcoming' | t }}</span><span class="kpi-value">{{ d.upcomingInterviews }}</span>
+        <span class="kpi-foot">{{ 'sd.savedOffers' | t: { n: d.savedOffers } }}</span></div>
+    </div>
+
+    <div class="grid main-grid">
+      <div class="stack" style="--gap:16px">
+        <div class="grid grid-2">
+          <section class="card enter enter-2"><div class="card-head"><h3>{{ 'sd.perWeek' | t }}</h3><span class="xsmall muted">{{ 'sd.last8' | t }}</span></div>
+            <sf-chart kind="bar" [data]="weekly()" [height]="200" [ariaLabel]="'sd.perWeek' | t" /></section>
+          <section class="card enter enter-2"><div class="card-head"><h3>{{ 'sd.distribution' | t }}</h3></div>
+            @if (d.totalApplications) { <sf-chart kind="hbar" [data]="distribution()" [height]="200" [ariaLabel]="'ui.d56a026741a8' | t" /> }
+            @else { <sf-empty icon="chart-bar" [title]="'sd.noData' | t" [text]="'sd.noDataHint' | t" /> }</section>
+        </div>
+
+        <section class="card enter enter-3">
+          <div class="card-head"><h3><svg lucideIcon="sparkles" [size]="16" class="spark"></svg> {{ 'sd.recommended' | t }}</h3><a class="small" routerLink="/student/explore">{{ 'sd.seeMore' | t }}</a></div>
+          <div class="recos">
+            @for (r of d.recommendations; track r.offer.id) {
+              <a class="reco" [routerLink]="['/internships', r.offer.id]">
+                <sf-score-ring [score]="r.score" [size]="46" />
+                <div class="grow"><strong class="small">{{ r.offer.title }}</strong><div class="xsmall muted">{{ r.offer.company.name }} · {{ r.offer.city }}</div>
+                  <div class="xsmall why">@for (x of r.reasons.slice(0, 2); track x) { <span dir="auto">{{ (x) | sfText }}</span> }</div></div>
+                <svg lucideIcon="chevron-right" [size]="16" class="muted"></svg>
+              </a>
+            } @empty { <p class="small muted">{{ 'ui.662a11394486' | t }}</p> }
+          </div>
+        </section>
+
+        <section class="card enter enter-3">
+          <div class="card-head"><h3>{{ 'sd.latest' | t }}</h3><a class="small" routerLink="/student/applications">{{ 'sd.openTracker' | t }}</a></div>
+          @for (a of d.latestApplications; track a.id) {
+            <a class="app-row" [routerLink]="['/student/applications', a.id]">
+              <div class="grow"><strong class="small">{{ a.offerTitle }}</strong><div class="xsmall muted">{{ a.company.name }} {{ 'ui.c456eddc2174' | t }} {{ a.updatedAt | timeAgo }}</div></div>
+              <sf-status [status]="a.status" />
+            </a>
+          } @empty { <sf-empty icon="send" [title]="'sd.noApps' | t" [text]="'sd.noAppsHint' | t"><a class="btn primary" routerLink="/student/explore">{{ 'nav.explore' | t }}</a></sf-empty> }
+        </section>
+      </div>
+
+      <aside class="stack" style="--gap:16px">
+        <section class="card enter enter-2">
+          <div class="card-head"><h3>{{ 'sd.nextInterviews' | t }}</h3><a class="small" routerLink="/student/interviews">{{ 'sd.calendar' | t }}</a></div>
+          @for (i of d.nextInterviews; track i.id) {
+            <div class="interview">
+              <div class="date"><span>{{ i.scheduledAt | date: 'MMM' : undefined : displayLanguage() }}</span><strong>{{ i.scheduledAt | date: 'd' : undefined : displayLanguage() }}</strong></div>
+              <div class="grow"><strong class="small">{{ i.offerTitle }}</strong><div class="xsmall muted">{{ i.companyName }} · {{ i.scheduledAt | date: 'EEE HH:mm' : undefined : displayLanguage() }}</div>
+                <sf-status kind="interview" [status]="i.status" /></div>
+            </div>
+          } @empty { <p class="small muted">{{ 'sd.noInterview' | t }}</p> }
+        </section>
+        <section class="card enter enter-3">
+          <div class="card-head"><h3>{{ 'sd.activity' | t }}</h3></div>
+          <ul class="activity">
+            @for (a of d.recentActivity; track $index) {
+              <li><span class="dot" [attr.data-tone]="tone(a.status)"></span>
+                <a [routerLink]="a.link" class="grow"><span class="small"><strong>{{ label(a.status) }}</strong> — {{ a.title }}</span><span class="xsmall muted">{{ a.detail }} · {{ a.at | timeAgo }}</span></a></li>
+            } @empty { <li class="small muted">{{ 'sd.nothing' | t }}</li> }
+          </ul>
+        </section>
+        <section class="card quick enter enter-4">
+          <h3>{{ 'sd.quick' | t }}</h3>
+          <a routerLink="/student/profile"><svg lucideIcon="file-up"></svg>{{ 'sd.uploadResume' | t }}</a>
+          <a routerLink="/student/insights"><svg lucideIcon="radar"></svg>{{ 'sd.skillGap' | t }}</a>
+          <a routerLink="/student/saved"><svg lucideIcon="bookmark"></svg>{{ 'nav.saved' | t }}</a>
+          <a routerLink="/student/messages"><svg lucideIcon="messages-square"></svg>{{ 'nav.messages' | t }}</a>
+        </section>
+      </aside>
+    </div>
+  } @else if (state.error()) {
+    <sf-error-state [message]="state.error()" (retry)="state.reload()" />
+  } @else {
+    <div class="grid grid-4">@for (i of [1,2,3,4]; track i) { <div class="card"><sf-skeleton [lines]="3" /></div> }</div>
+    <div class="card" style="margin-top:16px"><sf-skeleton [lines]="8" /></div>
+  }
+</div>
+

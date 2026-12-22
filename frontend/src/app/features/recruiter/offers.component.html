@@ -1,0 +1,36 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'page.recruiterOffers.title' | t }}</h1><p>{{ 'ui.068a28da653e' | t }}</p></div>
+    <a class="btn primary" routerLink="/recruiter/offers/new"><svg lucideIcon="plus"></svg>{{ 'ui.ad43a620f2ea' | t }}</a></div>
+  <div class="row" style="--gap:6px; margin-bottom:16px">
+    <button class="chip" [class.active]="!filter()" type="button" (click)="filter.set(null)">{{ 'ui.c8fb9db1dea0' | t }} {{ offers().length }}</button>
+    @for (s of statuses; track s) { @if (count(s)) { <button class="chip" type="button" [class.active]="filter() === s" (click)="filter.set(s)">{{ meta[s].label }} · {{ count(s) }}</button> } }
+  </div>
+  @if (loading()) { <div class="card"><sf-skeleton [lines]="6" [height]="22" /></div> }
+  <div class="stack" style="--gap:10px">
+    @for (r of filtered(); track r.offer.id) {
+      <article class="card offer-row">
+        <div class="grow">
+          <div class="row" style="--gap:8px"><a [routerLink]="[r.offer.id, 'edit']"><strong>{{ r.offer.title }}</strong></a><sf-status kind="offer" [status]="r.offer.status" /></div>
+          <div class="xsmall muted meta">{{ r.offer.city }} · {{ r.offer.type === 'SUMMER' ? ('ui.7c92fc5cf65f' | t) : r.offer.type === 'INITIATION' ? ('ui.98bb44b96af8' | t) : r.offer.type }} {{ 'ui.b69c553d0077' | t }} {{ r.offer.deadline | date: 'longDate' : undefined : locale.lang }} {{ 'ui.c456eddc2174' | t }} {{ r.updatedAt | timeAgo }}</div>
+          @if (r.moderationNote) { <p class="xsmall mod"><svg lucideIcon="shield-exclamation-point" [size]="13"></svg>{{ 'ui.2db346ec24c0' | t }} {{ r.moderationNote }}</p> }
+        </div>
+        <div class="nums"><div><strong class="tnum">{{ r.applicationsCount }}</strong><span class="xsmall muted">{{ 'ui.f4ff7e7f60f0' | t }}</span></div>
+          <div><strong class="tnum">{{ r.offer.viewCount }}</strong><span class="xsmall muted">{{ 'ui.81f331871472' | t }}</span></div></div>
+        <div class="row actions" style="--gap:6px">
+          <a class="btn sm" [routerLink]="[r.offer.id, 'pipeline']"><svg lucideIcon="kanban"></svg>{{ 'ui.32b1d5a78493' | t }}
+            @if (r.newApplicationsCount) { <span class="tag req tnum">{{ r.newApplicationsCount }} {{ 'ui.c2a6b03f190d' | t }}</span> }</a>
+          @for (t of r.allowedTransitions; track t) {
+            <button class="btn sm" [class.primary]="t === 'PUBLISHED'" type="button" (click)="transition(r, t)">{{ action[t] }}</button>
+          }
+          <div class="tools">
+          <a class="btn icon sm ghost" [routerLink]="[r.offer.id, 'edit']" [attr.aria-label]="'ui.5301648dcf6b' | t" [title]="'ui.5301648dcf6b' | t"><svg lucideIcon="pencil"></svg></a>
+          <button class="btn icon sm ghost" type="button" (click)="duplicate(r)" [attr.aria-label]="'ui.972d57379db3' | t" [title]="'ui.972d57379db3' | t"><svg lucideIcon="copy"></svg></button>
+          @if (r.offer.status === 'PUBLISHED') { <a class="btn icon sm ghost" [routerLink]="['/internships', r.offer.id]" [attr.aria-label]="'ui.9e54993aed01' | t" [title]="'ui.9e54993aed01' | t"><svg lucideIcon="external-link"></svg></a> }
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+  @if (!loading() && !offers().length) { <sf-empty icon="briefcase" [title]="'ui.763508fa7c98' | t" [text]="'ui.24e7d9bd5067' | t"><a class="btn primary" routerLink="/recruiter/offers/new">{{ 'ui.b11cb812bedf' | t }}</a></sf-empty> }
+</div>
+

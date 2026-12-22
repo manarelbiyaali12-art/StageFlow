@@ -1,0 +1,156 @@
+# StageFlow — PRODUCTION stack (single server). Read docs/DEPLOYMENT.md first.
+#   cp .env.prod.example .env.prod   # fill in every value
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Optional monitoring (Prometheus + Grafana on 127.0.0.1:3000, reach it through an SSH tunnel):
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod --profile monitoring up -d
+#
+# Only Caddy publishes ports (80/443). MySQL and the Actuator port live on an internal network.
+name: stageflow-prod
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:              # log retention on the host: 5 x 10 MB per container
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  # Reverse proxy: automatic HTTPS (Let's Encrypt), HTTP -> HTTPS redirect, HSTS.
+  caddy:
+    <<: *hardening
+    image: caddy:2.10-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN (e.g. stageflow.example.com)}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL (Let's Encrypt account e-mail)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [web]
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+  frontend:
+    <<: *hardening
+    build: ./frontend
+    image: stageflow-frontend:${APP_VERSION:-1.2.0}
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    networks: [web]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    <<: *hardening
+    build: ./backend
+    image: stageflow-backend:${APP_VERSION:-1.2.0}
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    environment:
+      CV_SCAN_HOST: clamav
+      CV_SCAN_PORT: 3310
+      MATCHING_MODE: ${MATCHING_MODE:-hybrid}
+      SPRING_PROFILES_ACTIVE: prod
+      MFA_SECRETS_FILE: /run/secrets/stageflow-mfa
+      DB_URL: jdbc:mysql://mysql:3306/stageflow?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8
+      DB_USERNAME: ${DB_USERNAME:-stageflow}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (at least 48 random characters)}
+      ALLOWED_ORIGINS: https://${DOMAIN}
+      APP_BASE_URL: https://${DOMAIN}
+      SEO_INDEXING_ENABLED: ${SEO_INDEXING_ENABLED:-false}
+      ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      ADMIN_BOOTSTRAP_BCRYPT: ${ADMIN_BOOTSTRAP_BCRYPT:-}
+      MAIL_HOST: ${MAIL_HOST:?Set MAIL_HOST (your SMTP provider)}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-true}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM (e.g. StageFlow <no-reply@your-domain>)}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    volumes:
+      - uploads:/data/uploads
+      - ${MFA_HOST_FILE:?Set MFA_HOST_FILE to the private operator-enrolled MFA file}:/run/secrets/stageflow-mfa:ro
+    networks: [web, data, egress]
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  clamav:
+    <<: *hardening
+    # Operator must select and validate a supported image/digest before release.
+    image: ${CLAMAV_IMAGE:-clamav/clamav:stable}
+    networks: [data, egress]
+    volumes:
+      - clamav-db:/var/lib/clamav
+
+  mysql:
+    <<: *hardening
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: stageflow
+      MYSQL_USER: ${DB_USERNAME:-stageflow}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 10s
+      timeout: 3s
+      retries: 30
+
+  prometheus:
+    <<: *hardening
+    profiles: [monitoring]
+    image: prom/prometheus:v3.8.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d     # metrics retention
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks: [data, monitoring]
+
+  grafana:
+    <<: *hardening
+    profiles: [monitoring]
+    image: grafana/grafana:12.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    entrypoint: ["/bin/sh", "-ec", "test -n \"$$GF_SECURITY_ADMIN_PASSWORD\" || { echo 'Set GRAFANA_ADMIN_PASSWORD' >&2; exit 1; }; exec /run.sh"]
+    ports:
+      - "127.0.0.1:3000:3000"   # never public: use an SSH tunnel
+    volumes:
+      - ./deploy/grafana-datasource.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - grafana-data:/var/lib/grafana
+    networks: [monitoring]
+
+networks:
+  web:
+  data:
+    internal: true     # no route to the outside world: MySQL and :9091 are unreachable from the internet
+  egress:              # outbound only (SMTP provider)
+  monitoring:
+
+volumes:
+  clamav-db:
+  mysql-data:
+  uploads:
+  caddy-data:
+  caddy-config:
+  prometheus-data:
+  grafana-data:

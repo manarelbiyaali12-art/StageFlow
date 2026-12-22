@@ -1,0 +1,43 @@
+.wide { max-width: none; container: pipeline / inline-size; }
+.board { display: grid; grid-template-columns: repeat(var(--lanes, 1), minmax(0, 1fr)); gap: 14px; align-items: start; }
+.col { background: var(--sf-surface-2); border: 1px solid var(--sf-border); border-radius: var(--sf-radius-lg); padding: 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; transition: background var(--sf-fast), border-color var(--sf-fast); }
+.col.cdk-drop-list-receiving { border-color: var(--sf-primary); border-style: dashed; }
+.col.cdk-drop-list-dragging { background: var(--sf-primary-soft); }
+header { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; padding: 4px 4px 6px; overflow-wrap: anywhere; }
+.count { margin-inline-start: auto; background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: 99px; padding: 0 8px; color: var(--sf-ink-3); }
+.col[data-tone='primary'] header { color: var(--sf-primary-ink); } .col[data-tone='accent'] header { color: var(--sf-accent); }
+.col[data-tone='success'] header { color: var(--sf-success); } .col[data-tone='danger'] header { color: var(--sf-danger); } .col[data-tone='info'] header { color: var(--sf-info); }
+.kcard { background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: var(--sf-radius); padding: 12px; display: flex; flex-direction: column; gap: 8px; cursor: grab; box-shadow: var(--sf-shadow-1); transition: border-color var(--sf-fast), box-shadow var(--sf-fast); }
+.kcard:hover { border-color: var(--sf-border-strong); box-shadow: var(--sf-shadow-2); }
+.kcard:active { cursor: grabbing; }
+.kcard.placeholder { min-height: 90px; background: transparent; border: 2px dashed var(--sf-border-strong); box-shadow: none; }
+.kcard.flash { animation: flash 900ms var(--sf-ease); }
+@keyframes flash { 0%, 100% { box-shadow: var(--sf-shadow-1); } 30% { box-shadow: 0 0 0 3px var(--sf-danger); } }
+.skills { display: flex; flex-wrap: wrap; gap: 4px; }
+.score { font-family: var(--sf-font-display); font-weight: 800; font-size: 0.9rem; color: var(--sf-primary); background: var(--sf-primary-soft); border-radius: 8px; padding: 2px 7px; }
+.score.high { color: var(--sf-accent); background: var(--sf-accent-soft); }
+.empty { text-align: center; padding: 18px 0; border: 1px dashed var(--sf-border-strong); border-radius: var(--sf-radius); }
+  
+
+.move-btn { white-space: nowrap; min-height: 32px; display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--sf-border); background: var(--sf-surface-2); color: var(--sf-ink-2); border-radius: 6px; font-size: 0.72rem; font-weight: 600; padding: 2px 6px; cursor: pointer; }
+.move-btn:hover, .move-btn:focus-visible { border-color: var(--sf-primary); color: var(--sf-primary-ink); }
+.move-menu { min-width: 190px; background: var(--sf-surface); border: 1px solid var(--sf-border); border-radius: var(--sf-radius); box-shadow: var(--sf-shadow-2); padding: 6px; }
+.move-menu button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 0.86rem; color: var(--sf-ink-2); text-align: start; }
+.move-menu button:hover, .move-menu button:focus { background: var(--sf-primary-soft); color: var(--sf-primary-ink); outline: none; }
+
+.page-head { align-items: start; flex-direction: column; margin-bottom: 18px; }
+.page-head h1 { font-size: clamp(1.5rem, 3cqi, 2.1rem); overflow-wrap: anywhere; margin-top: 6px; }
+.filters { width: 100%; }
+.filters .input-icon { flex: 1 1 250px; min-width: 0; }
+.filters .select { flex: 0 1 auto; width: max-content; min-width: min(100%, 230px); max-width: 100%; }
+.identity, .skills .tag { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.actions { gap: 6px; border-top: 1px solid var(--sf-border); padding-top: 8px; }
+.actions > span { margin-inline-end: auto; }
+.skills:empty { display: none; }
+.empty { padding: 22px 6px; }
+@container pipeline (min-width: 560px) { .board { --lanes: 2; } }
+@container pipeline (min-width: 840px) { .board { --lanes: 3; } }
+@container pipeline (min-width: 1690px) { .board { --lanes: 6; } }
+@container pipeline (max-width: 510px) {
+  .filters .input-icon, .filters .select { flex: 1 1 100%; width: 100%; }
+}

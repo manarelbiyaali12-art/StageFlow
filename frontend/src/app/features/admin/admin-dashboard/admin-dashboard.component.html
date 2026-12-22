@@ -1,0 +1,21 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'page.admin.overview' | t }}</h1><p>{{ 'ui.5bc822388116' | t }}</p></div></div>
+  @if (d(); as d) {
+    <div class="grid grid-4">
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="users"></svg>{{ 'nav.users' | t }}</span><span class="kpi-value">{{ d.users }}</span><span class="kpi-foot">{{ d.students }} {{ 'ui.375d33bafa93' | t }} {{ d.recruiters }} {{ 'ui.3e2d6a4f9c51' | t }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="building"></svg>{{ 'nav.companies' | t }}</span><span class="kpi-value">{{ d.companies }}</span><span class="kpi-foot">{{ d.verifiedCompanies }} {{ 'ui.6c3ca011114a' | t }} {{ d.companies - d.verifiedCompanies }} {{ 'ui.e22586930a5b' | t }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="briefcase"></svg>{{ 'nav.offers' | t }}</span><span class="kpi-value">{{ d.offers }}</span><span class="kpi-foot">{{ d.openOffers }} {{ 'ui.5173895205ae' | t }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="send"></svg>{{ 'sd.applications' | t }}</span><span class="kpi-value">{{ d.applications }}</span><span class="kpi-foot">{{ d.applicationsLast30Days }} {{ 'ui.aaf3537feba6' | t }}</span></div>
+    </div>
+    @if (d.openReports) { <a class="card alert" routerLink="/admin/reports"><svg lucideIcon="flag"></svg><strong>{{ d.openReports }} {{ 'ui.c04da204c9dc' | t }}</strong><span class="small muted">{{ 'ui.f4dbb41294a3' | t }}</span><svg lucideIcon="arrow-right" [size]="16"></svg></a> }
+    <div class="grid grid-3" style="margin-top:16px">
+      <section class="card"><div class="card-head"><h3>{{ 'ui.045159f81374' | t }}</h3></div><sf-chart kind="bar" [data]="signups()" [height]="200" [ariaLabel]="'ui.045159f81374' | t" /></section>
+      <section class="card"><div class="card-head"><h3>{{ 'sd.perWeek' | t }}</h3></div><sf-chart kind="line" [data]="apps()" [height]="200" [ariaLabel]="'sd.perWeek' | t" /></section>
+      <section class="card"><div class="card-head"><h3>{{ 'ui.1a0ca1e2ffcb' | t }}</h3></div><sf-chart kind="hbar" [data]="offers()" [height]="200" [ariaLabel]="'ui.1a0ca1e2ffcb' | t" /></section>
+    </div>
+    <section class="card" style="margin-top:16px"><div class="card-head"><h3>{{ 'ui.7ec32b1dc94a' | t }}</h3><a class="small" routerLink="/admin/audit">{{ 'ui.d82fdabfec61' | t }}</a></div>
+      <ul class="log">@for (a of d.recentAudit; track $index) { <li><code>{{ a.title }}</code><span class="small grow">{{ a.detail }}</span><span class="xsmall muted">{{ a.at | timeAgo }}</span></li> }</ul></section>
+    <div style="margin-top:16px"><sf-matching-evaluation /></div>
+  } @else if (state.error()) { <sf-error-state [message]="state.error()" (retry)="state.reload()" /> } @else { <div class="grid grid-4">@for (i of [1,2,3,4]; track i) { <div class="card"><sf-skeleton [lines]="3" /></div> }</div> }
+</div>
+  

@@ -1,0 +1,37 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'page.interviews.title' | t }}</h1><p>{{ upcoming().length }} {{ 'ui.9cd9bf437a56' | t }}</p></div></div>
+  <div class="layout">
+    <sf-calendar [events]="items()" (select)="selected.set($event)" />
+    <aside class="stack" style="--gap:12px">
+      @if (selected(); as i) {
+        <div class="card stack sel" style="--gap:10px">
+          <div class="row between"><span class="eyebrow">{{ 'ui.9a976fc228b6' | t }}</span><button class="btn icon sm ghost" type="button" (click)="selected.set(null)" [attr.aria-label]="'common.close' | t"><svg lucideIcon="x" [size]="14"></svg></button></div>
+          <strong>{{ i.offerTitle }}</strong><span class="small muted">{{ i.companyName }}</span>
+          <span class="small"><svg lucideIcon="clock" [size]="14"></svg> {{ i.scheduledAt | date: 'EEEE d MMMM, HH:mm' : undefined : displayLanguage() }} · {{ i.durationMinutes }} {{ 'ui.b6c935d4f3c7' | t }}</span>
+        </div>
+      }
+      <h3>{{ 'ui.891e9d6d47f1' | t }}</h3>
+      @if (loading()) { <sf-skeleton [lines]="4" [height]="40" /> }
+      @for (i of sorted(); track i.id) {
+        <article class="card iv" [class.past]="isPast(i)" [class.focus]="selected()?.id === i.id">
+          <div class="row between nowrap"><strong class="small">{{ i.offerTitle }}</strong><sf-status kind="interview" [status]="i.status" /></div>
+          <span class="xsmall muted">{{ i.companyName }}</span>
+          <div class="facts small">
+            <span><svg lucideIcon="calendar" [size]="14"></svg>{{ i.scheduledAt | date: 'EEE d MMM · HH:mm' : undefined : displayLanguage() }} ({{ i.durationMinutes }} {{ 'ui.c5cceefd3f0e' | t }}</span>
+            <span><svg [lucideIcon]="i.mode === 'ONLINE' ? 'video' : i.mode === 'PHONE' ? 'phone' : 'map-pin'" [size]="14"></svg>
+              @if (i.mode === 'ONLINE' && i.meetingUrl) { <a [href]="i.meetingUrl" target="_blank" rel="noopener noreferrer">{{ 'ui.fd1cbbd5175f' | t }}</a> } @else { {{ i.location ?? (i.mode === 'PHONE' ? ('Phone' | sfText) : '') }} }</span>
+          </div>
+          @if (i.instructions) { <p class="xsmall instr">{{ i.instructions }}</p> }
+          @if (i.studentMessage) { <p class="xsmall muted">{{ 'ui.0be33d26fed9' | t }}{{ i.studentMessage }}”</p> }
+          @if (!isPast(i) && (i.status === 'PROPOSED' || i.status === 'CONFIRMED')) {
+            <div class="row" style="--gap:8px">
+              @if (i.status === 'PROPOSED') { <button class="btn sm primary" type="button" (click)="confirm(i)"><svg lucideIcon="check"></svg>{{ 'common.confirm' | t }}</button> }
+              <button class="btn sm" type="button" (click)="reschedule(i)"><svg lucideIcon="calendar-sync"></svg>{{ 'ui.c0cda8b71118' | t }}</button>
+            </div>
+          }
+        </article>
+      } @empty { @if (!loading()) { <sf-empty icon="calendar-x" [title]="'ui.12bdeac045eb' | t" [text]="'ui.4a0846067fbc' | t" /> } }
+    </aside>
+  </div>
+</div>
+

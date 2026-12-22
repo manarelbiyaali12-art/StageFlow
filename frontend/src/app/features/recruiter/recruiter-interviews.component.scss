@@ -1,0 +1,6 @@
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+.iv { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; } .iv.focus { border-color: var(--sf-primary); box-shadow: var(--sf-ring); }
+.iv span svg { display: inline; vertical-align: -2px; }
+.msg { background: var(--sf-warning-soft); padding: 8px 10px; border-radius: 8px; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+  

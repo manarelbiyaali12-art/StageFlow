@@ -1,0 +1,84 @@
+# StageFlow — DEVELOPMENT / DEMO stack:   docker compose up --build
+#   App ............ http://localhost:8081        (Swagger UI: http://localhost:8081/swagger-ui.html)
+#   Mailpit ........ http://localhost:8025        (every e-mail the app sends: verification, reset, invitations…)
+#   MySQL .......... localhost:3307               (MySQL Workbench)
+# Production uses docker-compose.prod.yml instead (HTTPS, no demo data, nothing but 80/443 published).
+name: stageflow
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: stageflow
+      MYSQL_USER: ${DB_USERNAME:-stageflow}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-stageflow}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3307:3306"   # localhost only; 3307 avoids clashing with a local MySQL
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Fake SMTP server: catches every e-mail, nothing ever leaves your machine.
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - "127.0.0.1:8025:8025"   # web UI
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      MATCHING_MODE: ${MATCHING_MODE:-hybrid}
+      CV_SCAN_REQUIRED: ${CV_SCAN_REQUIRED:-false}
+      CV_SCAN_HOST: ${CV_SCAN_HOST:-}
+      CV_SCAN_PORT: ${CV_SCAN_PORT:-3310}
+      DB_URL: jdbc:mysql://mysql:3306/stageflow?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8
+      DB_USERNAME: ${DB_USERNAME:-stageflow}
+      DB_PASSWORD: ${DB_PASSWORD:-stageflow}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 characters)}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8081}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8081}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      SWAGGER_PUBLIC: ${SWAGGER_PUBLIC:-true}
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+    volumes:
+      - uploads:/data/uploads
+    networks: [web, data]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks: [web]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  web:    # browser-facing: Nginx <-> API
+  data:   # API <-> MySQL / Mailpit (not internal in dev so MySQL Workbench and the Mailpit UI can be reached)
+
+volumes:
+  mysql-data:
+  uploads:

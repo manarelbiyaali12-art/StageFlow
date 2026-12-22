@@ -1,0 +1,16 @@
+.picker { position: relative; }
+.suggest { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); padding: 6px; max-height: 260px; overflow-y: auto; box-shadow: var(--sf-shadow-2); }
+.suggest button { display: flex; justify-content: space-between; width: 100%; padding: 8px 10px; border: 0; background: transparent; border-radius: 7px; cursor: pointer; font-size: 0.88rem; }
+.suggest button:hover { background: var(--sf-primary-soft); }
+.list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+.list li { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border: 1px solid var(--sf-border); border-radius: var(--sf-radius); background: var(--sf-surface); }
+.list li.empty { grid-column: 1 / -1; border-style: dashed; justify-content: center; padding: 16px; }
+.name { flex: 1; font-weight: 600; font-size: 0.88rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.levels { display: inline-flex; gap: 3px; }
+.levels { gap: 0 !important; }
+/* WCAG 2.5.8: 24x24 px target, 14 px visual square drawn by ::before */
+.levels button { width: 24px; height: 24px; border: 0; background: transparent; cursor: pointer; padding: 0; display: grid; place-items: center; border-radius: 6px; }
+.levels button::before { content: ''; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--sf-border-strong); background: var(--sf-surface-2); }
+.levels button.on::before { background: var(--sf-primary); border-color: var(--sf-primary); }
+.lvl { width: 76px; }
+  

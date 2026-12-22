@@ -1,0 +1,25 @@
+# Production profile: SPRING_PROFILES_ACTIVE=prod
+# Every secret MUST come from the environment: no default values here, so a missing secret stops the app.
+stageflow:
+  mfa:
+    require-admin: true
+    secrets-file: ${MFA_SECRETS_FILE}
+  security:
+    jwt-secret: ${JWT_SECRET}
+    cookie-secure: true
+    swagger-public: false
+  storage:
+    scan-required: true
+    scan-host: ${CV_SCAN_HOST:clamav}
+    scan-port: ${CV_SCAN_PORT:3310}
+  demo:
+    enabled: false
+
+spring:
+  datasource:
+    password: ${DB_PASSWORD}
+
+logging:
+  structured:
+    format:
+      console: ecs        # JSON logs (Elastic Common Schema) for log aggregation

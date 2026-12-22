@@ -1,0 +1,40 @@
+<div [formGroup]="form()" class="grid grid-2">
+  @switch (section()) {
+    @case ('personal') {
+      <div class="field"><label for="p-name">{{ 'auth.register.fullName' | t }}</label><input id="p-name" class="input" formControlName="fullName" /></div>
+      <div class="field"><label for="p-city">{{ 'ui.4271627f4f0b' | t }}</label><input id="p-city" class="input" formControlName="city" [placeholder]="'ui.b24f57975c8b' | t" /></div>
+      <div class="field full"><label for="p-head">{{ 'genesis.twin.headline' | t }}</label><input id="p-head" class="input" formControlName="headline" [placeholder]="'ui.dc81f0d2c6eb' | t" /></div>
+      <div class="field full"><label for="p-bio">{{ 'ui.09dca6524f8a' | t }}</label><textarea id="p-bio" class="textarea" formControlName="bio" rows="4"></textarea></div>
+    }
+    @case ('education') {
+      <div class="field"><label for="p-uni">{{ 'ui.ee291da19514' | t }}</label><input id="p-uni" class="input" formControlName="university" /></div>
+      <div class="field"><label for="p-deg">{{ 'ui.0b90938fb158' | t }}</label><input id="p-deg" class="input" formControlName="degree" [placeholder]="'ui.23cdbeae2af6' | t" /></div>
+      <div class="field"><label for="p-lvl">{{ 'ui.cf13d5877d44' | t }}</label>
+        <select id="p-lvl" class="select" formControlName="studyLevel"><option value="">{{ 'ui.349ac8fb67f7' | t }}</option>
+          <option value="BAC_2">Bac+2</option><option value="BAC_3">Bac+3</option><option value="BAC_4">Bac+4</option><option value="BAC_5">Bac+5</option></select></div>
+      <div class="field"><label for="p-dom">{{ 'match.crit.domain' | t }}</label>
+        <select id="p-dom" class="select" formControlName="domainCategoryId"><option value="">{{ 'ui.349ac8fb67f7' | t }}</option>
+          @for (c of catalog.categories(); track c.id) { <option [value]="c.id">{{ (c.name) | sfText }}</option> }</select></div>
+    }
+    @case ('preferences') {
+      <div class="field"><label for="p-mode">{{ 'ui.0ad68463a607' | t }}</label>
+        <select id="p-mode" class="select" formControlName="preferredWorkMode"><option value="">{{ 'ui.349ac8fb67f7' | t }}</option>
+          <option value="ANY">{{ 'ui.b2b3e46facc7' | t }}</option><option value="ONSITE">{{ 'ui.4eabb64cc9a7' | t }}</option><option value="HYBRID">{{ 'ui.8e01f6bc7795' | t }}</option><option value="REMOTE">{{ 'ui.c93f6536dcfb' | t }}</option></select></div>
+      <div class="field"><label for="p-type">{{ 'match.crit.type' | t }}</label>
+        <select id="p-type" class="select" formControlName="preferredType"><option value="">{{ 'ui.349ac8fb67f7' | t }}</option>
+          <option value="ANY">{{ 'ui.322444d3bb52' | t }}</option><option value="PFE">PFE</option><option value="PFA">PFA</option><option value="INITIATION">{{ 'ui.98bb44b96af8' | t }}</option><option value="SUMMER">{{ 'ui.7c92fc5cf65f' | t }}</option></select></div>
+      <div class="field"><label for="p-cities">{{ 'genesis.twin.cities' | t }}</label><input id="p-cities" class="input" formControlName="preferredCities" [placeholder]="'ui.f4795533f8f3' | t" /><span class="hint">{{ 'ui.c70c17dd49d8' | t }}</span></div>
+      <div class="field"><label for="p-av">{{ 'genesis.twin.available' | t }}</label><input id="p-av" class="input" type="date" formControlName="availableFrom" /></div>
+      <div class="field full"><label for="p-lang">{{ 'genesis.twin.languages' | t }}</label><input id="p-lang" class="input" formControlName="languages" [placeholder]="'ui.816b756b54dc' | t" /></div>
+    }
+    @case ('links') {
+      <div class="field"><label for="p-li">LinkedIn</label><input id="p-li" class="input" formControlName="linkedinUrl" placeholder="https://www.linkedin.com/in/…" />
+        @if (form().controls.linkedinUrl.invalid) { <span class="error">{{ 'ui.f934c563cf4f' | t }}</span> }</div>
+      <div class="field"><label for="p-gh">GitHub</label><input id="p-gh" class="input" formControlName="githubUrl" placeholder="https://github.com/…" />
+        @if (form().controls.githubUrl.invalid) { <span class="error">{{ 'ui.f934c563cf4f' | t }}</span> }</div>
+      <div class="field full"><label for="p-pf">{{ 'ui.036b18f02ab5' | t }}</label><input id="p-pf" class="input" formControlName="portfolioUrl" placeholder="https://…" /></div>
+      <label class="check full"><input type="checkbox" formControlName="publicProfile" />{{ 'ui.eed708a79c52' | t }}</label>
+    }
+  }
+</div>
+

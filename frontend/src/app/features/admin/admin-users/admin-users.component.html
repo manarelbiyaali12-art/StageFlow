@@ -1,0 +1,25 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'nav.users' | t }}</h1><p>{{ 'ui.f4910279307a' | t }}</p></div></div>
+  <div class="row" style="margin-bottom:14px">
+    <div class="input-icon" style="width:280px"><svg lucideIcon="search"></svg><input class="input" [placeholder]="'ui.994e92a6f1e8' | t" [ngModel]="q()" (ngModelChange)="q.set($event); search$.next()" [attr.aria-label]="'ui.1bd6226dd199' | t" /></div>
+    <select class="select" style="width:160px" [ngModel]="role()" (ngModelChange)="role.set($event); load(0)" [attr.aria-label]="'ui.c3f104d13657' | t"><option value="">{{ 'ui.0caca0d6c549' | t }}</option><option value="STUDENT">{{ roleLabels.STUDENT | t }}</option><option value="RECRUITER">{{ roleLabels.RECRUITER | t }}</option><option value="ADMIN">{{ roleLabels.ADMIN | t }}</option></select>
+    <select class="select" style="width:160px" [ngModel]="status()" (ngModelChange)="status.set($event); load(0)" [attr.aria-label]="'ui.bae7d5be7082' | t"><option value="">{{ 'ui.55201ac9166b' | t }}</option><option value="ACTIVE">{{ 'ui.c72633f673ef' | t }}</option><option value="SUSPENDED">{{ 'ui.ed8ef01f1e86' | t }}</option></select>
+  </div>
+  @if (!page()) { <div class="card"><sf-skeleton [lines]="8" /></div> } @else {
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>{{ 'ui.9f8a2389a20c' | t }}</th><th>{{ 'ui.c3f104d13657' | t }}</th><th>{{ 'ui.bae7d5be7082' | t }}</th><th>{{ 'ui.43a1c6266f88' | t }}</th><th>{{ 'ui.43dab84ff655' | t }}</th><th></th></tr></thead>
+      <tbody>@for (u of page()!.content; track u.id) {
+        <tr><td><div class="row nowrap"><sf-avatar [name]="u.fullName" [size]="30" /><div><strong class="small">{{ u.fullName }}</strong><div class="xsmall muted">{{ u.email }}</div></div></div></td>
+          <td><span class="tag">{{ roleLabels[u.role] | t }}</span></td>
+          <td>@if (u.status === 'ACTIVE') { <span class="tag ok">{{ 'ui.a733b809d2f1' | t }}</span> } @else { <span class="tag miss">{{ 'ui.794696a72066' | t }}</span> }</td>
+          <td class="tnum small">{{ u.createdAt | date: 'mediumDate' : undefined : displayLanguage() }}</td><td class="small">{{ u.lastLoginAt ? (u.lastLoginAt | timeAgo) : '—' }}</td>
+          <td>@if (u.role !== 'ADMIN') { @if (u.status === 'ACTIVE') { <button class="btn sm danger" type="button" (click)="suspend(u)">{{ 'ui.b24247fb5a9d' | t }}</button> }
+            @else { <button class="btn sm" type="button" (click)="reactivate(u)">{{ 'ui.cd28a172590d' | t }}</button> } }</td></tr>
+      }</tbody></table></div>
+    <div class="row" style="justify-content:center; margin-top:14px">
+      <button class="btn sm" type="button" [disabled]="page()!.page === 0" (click)="load(page()!.page - 1)">{{ 'ui.50f94286ba30' | t }}</button>
+      <span class="small muted">{{ 'ui.fb06270f7c21' | t }} {{ page()!.page + 1 }} / {{ page()!.totalPages || 1 }} · {{ page()!.totalElements }} {{ 'ui.5b7dcd14a4fa' | t }}</span>
+      <button class="btn sm" type="button" [disabled]="page()!.page + 1 >= page()!.totalPages" (click)="load(page()!.page + 1)">{{ 'ui.bc981983e7f5' | t }}</button></div>
+  }
+</div>
+  

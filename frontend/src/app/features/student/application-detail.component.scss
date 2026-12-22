@@ -1,0 +1,6 @@
+.back { display: inline-flex; gap: 6px; align-items: center; margin-bottom: 12px; }
+.head { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.letter { margin-top: 6px; background: var(--sf-surface-2); padding: 10px 12px; border-radius: var(--sf-radius); max-height: 260px; overflow: auto; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+  

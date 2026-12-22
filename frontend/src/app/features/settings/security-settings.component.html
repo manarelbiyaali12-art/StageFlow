@@ -1,0 +1,82 @@
+<section class="card stack" style="margin-top:16px" aria-labelledby="sessions-title">
+  <h3 id="sessions-title">{{ 'security.sessions' | t }}</h3>
+  <p class="small muted">{{ 'security.sessionsHint' | t }}</p>
+  @if (sessions.error()) { <sf-error-state [message]="sessions.error()" (retry)="sessions.reload()" /> }
+  @else if (sessions.data(); as list) {
+    <ul class="sessions">
+      @for (s of list; track s.id) {
+        <li>
+          <svg lucideIcon="monitor" aria-hidden="true"></svg>
+          <div class="grow">
+            <strong class="small">{{ deviceName(s) }}</strong>
+            @if (s.current) { <span class="tag req">{{ 'security.thisDevice' | t }}</span> }
+            <div class="xsmall muted">
+              {{ 'security.signedIn' | t: { date: (s.createdAt | date: 'medium') ?? '' } }} ·
+              {{ 'security.lastActive' | t: { when: (s.lastActiveAt | timeAgo) } }}
+            </div>
+          </div>
+          @if (!s.current) {
+            <button class="btn sm ghost" type="button" [disabled]="busy()" (click)="revoke(s)"
+                    [attr.aria-label]="('security.revoke' | t) + ': ' + deviceName(s)">{{ 'security.revoke' | t }}</button>
+          }
+        </li>
+      }
+    </ul>
+    <div class="actions">
+      <button class="btn sm" type="button" [disabled]="busy() || otherCount() === 0" (click)="revokeOthers()">{{ 'security.revokeOthers' | t }}</button>
+      <button class="btn sm danger" type="button" [disabled]="busy()" (click)="revokeAll()">{{ 'security.revokeAll' | t }}</button>
+    </div>
+    @if (otherCount() === 0) { <p class="xsmall muted">{{ 'security.noOthers' | t }}</p> }
+  } @else { <sf-skeleton [lines]="3" [height]="20" /> }
+</section>
+
+<form class="card stack" style="margin-top:16px" [formGroup]="form" (ngSubmit)="changePassword()" novalidate aria-labelledby="pw-title">
+  <h3 id="pw-title">{{ 'security.password' | t }}</h3>
+  <p class="small muted">{{ 'security.passwordHint' | t }}</p>
+  <div class="field">
+    <label for="sec-current">{{ 'security.currentPassword' | t }}</label>
+    <input id="sec-current" class="input" type="password" formControlName="currentPassword" autocomplete="current-password"
+           [attr.aria-invalid]="wrongCurrent()" aria-describedby="sec-current-err" />
+    <span id="sec-current-err" class="error" role="alert">@if (wrongCurrent()) { {{ 'security.wrongCurrent' | t }} }</span>
+  </div>
+  <div class="field">
+    <label for="sec-new">{{ 'security.newPassword' | t }}</label>
+    <input id="sec-new" class="input" type="password" formControlName="newPassword" autocomplete="new-password"
+           [attr.aria-invalid]="form.controls.newPassword.touched && form.controls.newPassword.invalid" aria-describedby="sec-new-err" />
+    <span id="sec-new-err" class="error">@if (form.controls.newPassword.touched && form.controls.newPassword.invalid) { {{ 'auth.error.weak' | t }} }</span>
+  </div>
+  <div class="field">
+    <label for="sec-confirm">{{ 'security.confirmPassword' | t }}</label>
+    <input id="sec-confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password"
+           [attr.aria-invalid]="form.hasError('mismatch')" aria-describedby="sec-confirm-err" />
+    <span id="sec-confirm-err" class="error">@if (form.hasError('mismatch')) { {{ 'auth.error.mismatch' | t }} }</span>
+  </div>
+  <div><button class="btn primary" type="submit" [disabled]="busy()">{{ 'security.changePassword' | t }}</button></div>
+</form>
+
+<section class="card stack" style="margin-top:16px" aria-labelledby="data-title">
+  <h3 id="data-title">{{ 'security.data' | t }}</h3>
+  <p class="small muted">{{ 'security.dataHint' | t }}</p>
+  <div><button class="btn sm" type="button" [disabled]="busy()" (click)="downloadData()">{{ 'security.download' | t }}</button></div>
+</section>
+
+<section class="card stack" style="margin-top:16px" aria-labelledby="delete-title">
+  <h3 id="delete-title">{{ 'security.deleteTitle' | t }}</h3>
+  @if (deletion.data(); as d) {
+    @if (d.requested) {
+      <p class="small" role="status">{{ 'security.deleteScheduled' | t: { date: (d.scheduledAt | date: 'mediumDate') ?? '' } }}</p>
+      <div><button class="btn sm" type="button" [disabled]="busy()" (click)="cancelDeletion()">{{ 'security.deleteCancel' | t }}</button></div>
+    } @else {
+      <p class="small muted">{{ 'security.deleteHint' | t }}</p>
+      <form class="stack" [formGroup]="deleteForm" (ngSubmit)="requestDeletion()" novalidate>
+        <div class="field">
+          <label for="del-password">{{ 'security.deletePassword' | t }}</label>
+          <input id="del-password" class="input" type="password" formControlName="password" autocomplete="current-password"
+                 [attr.aria-invalid]="wrongDeletePassword()" aria-describedby="del-password-err" />
+          <span id="del-password-err" class="error" role="alert">@if (wrongDeletePassword()) { {{ 'security.wrongCurrent' | t }} }</span>
+        </div>
+        <div><button class="btn danger" type="submit" [disabled]="busy()">{{ 'security.deleteButton' | t }}</button></div>
+      </form>
+    }
+  }
+</section>

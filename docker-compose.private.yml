@@ -1,0 +1,35 @@
+# Local private stack only; never use as a public production deployment.
+services:
+  mailpit:
+    ports: !reset []
+    profiles: ["offline-mail"]
+  backend:
+    depends_on: !override
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_CONFIG_IMPORT: "optional:file:/run/stageflow-mail/gmail.properties"
+      STAGEFLOW_LOCALMAIL_RESTRICTED: "true"
+      MAIL_HOST: smtp.gmail.com
+      MAIL_PORT: "587"
+      MAIL_SMTP_AUTH: "true"
+      MAIL_STARTTLS: "true"
+      MAIL_DISPATCH_ENABLED: "false"
+      SPRING_PROFILES_ACTIVE: local-private
+      MFA_REQUIRE_ADMIN: "true"
+      MFA_SECRETS_FILE: /run/secrets/stageflow-mfa
+      DEMO_MODE: "false"
+      SWAGGER_PUBLIC: "false"
+      SEO_INDEXING_ENABLED: "false"
+      ADMIN_BOOTSTRAP_ENABLED: ${ADMIN_BOOTSTRAP_ENABLED:-false}
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      ADMIN_BOOTSTRAP_BCRYPT: ${ADMIN_BOOTSTRAP_BCRYPT:-}
+      ADMIN_BOOTSTRAP_NAME: Manar
+    volumes:
+      - ./.secrets/gmail:/run/stageflow-mail:ro
+      - type: bind
+        source: ./.secrets/manar.mfa-secrets
+        target: /run/secrets/stageflow-mfa
+        read_only: true
+        bind:
+          create_host_path: false

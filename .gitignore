@@ -1,0 +1,32 @@
+# Secrets
+.env
+*.local
+# Backend
+backend/target/
+backend/data/
+*.iml
+.idea/
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+# E2E
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.env.*
+!.env.example
+!.env.prod.example
+backups/
+
+.admin-venv/
+
+# Operator-enrolled MFA credentials (never commit)
+.secrets/
+*.mfa-secrets
+__pycache__/

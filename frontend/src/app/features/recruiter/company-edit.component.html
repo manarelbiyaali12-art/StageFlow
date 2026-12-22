@@ -1,0 +1,34 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'nav.companyProfile' | t }}</h1><p>{{ 'ui.2192e3d73b5e' | t }}</p></div>
+    <div class="row">@if (c(); as c) { <a class="btn" [routerLink]="['/companies', c.slug]"><svg lucideIcon="external-link"></svg>{{ 'ui.4ea22d38c2ae' | t }}</a> }
+      <button class="btn primary" type="button" (click)="save()" [disabled]="saving()"><svg lucideIcon="save"></svg>{{ 'common.save' | t }}</button></div></div>
+  @if (c(); as c) {
+    <div class="layout">
+      <form class="card grid grid-2" [formGroup]="form" (ngSubmit)="save()">
+        <div class="field"><label for="c-name">{{ 'ui.709a23220f2c' | t }}</label><input id="c-name" class="input" formControlName="name" /></div>
+        <div class="field"><label for="c-sector">{{ 'ui.39fd2070d41b' | t }}</label><input id="c-sector" class="input" formControlName="sector" /></div>
+        <div class="field"><label for="c-size">{{ 'ui.b7152342a267' | t }}</label><select id="c-size" class="select" formControlName="sizeRange"><option value="">—</option>
+          @for (s of sizes; track s) { <option [value]="s">{{ s }} {{ 'ui.1a7a6dfc5bc9' | t }}</option> }</select></div>
+        <div class="field"><label for="c-city">{{ 'ui.4271627f4f0b' | t }}</label><input id="c-city" class="input" formControlName="city" /></div>
+        <div class="field full"><label for="c-tag">{{ 'ui.b0f794835fa0' | t }}</label><input id="c-tag" class="input" formControlName="tagline" maxlength="160" /></div>
+        <div class="field full"><label for="c-desc">{{ 'ui.55f8ebc805e6' | t }}</label><textarea id="c-desc" class="textarea" rows="5" formControlName="description"></textarea></div>
+        <div class="field full"><label for="c-cul">{{ 'ui.1db19285e437' | t }}</label><textarea id="c-cul" class="textarea" rows="3" formControlName="culture"></textarea></div>
+        <div class="field full"><label for="c-ben">{{ 'ui.927f40673764' | t }} <span class="muted">{{ 'ui.37140e0305d0' | t }}</span></label><textarea id="c-ben" class="textarea" rows="4" formControlName="benefits"></textarea></div>
+        <div class="field"><label for="c-web">{{ 'ui.2e8a57cc5c47' | t }}</label><input id="c-web" class="input" formControlName="website" placeholder="https://" />@if (form.controls.website.invalid) { <span class="error">{{ 'ui.f66206dbcb87' | t }}</span> }</div>
+        <div class="field"><label for="c-li">LinkedIn</label><input id="c-li" class="input" formControlName="linkedinUrl" placeholder="https://" /></div>
+        <div class="field"><label for="c-col">{{ 'ui.bfc8921edea5' | t }}</label><div class="row nowrap"><input id="c-col" type="color" formControlName="brandColor" class="color" /><span class="small muted">{{ form.value.brandColor }}</span></div></div>
+      </form>
+      <aside class="stack" style="--gap:16px">
+        <div class="card stack" style="--gap:10px; align-items:center; text-align:center">
+          <sf-company-logo [name]="form.value.name || c.name" [color]="form.value.brandColor" [size]="72" />
+          <strong>{{ form.value.name }}</strong><span class="small muted">{{ form.value.tagline }}</span>
+          @if (c.verified) { <span class="tag accent"><svg lucideIcon="badge-check"></svg>{{ 'ui.aed3b8c6a7c0' | t }}</span> } @else { <span class="tag warn">{{ 'ui.d1510ed5490e' | t }}</span> }
+        </div>
+        <div class="card stack" style="--gap:10px"><h3>{{ 'nav.team' | t }}</h3>
+          @for (m of c.team; track m.userId) { <div class="row nowrap"><sf-avatar [name]="m.fullName" [size]="30" /><div class="grow"><div class="small">{{ m.fullName }}</div><div class="xsmall muted">{{ m.jobTitle }} · {{ m.role.toLowerCase() }}</div></div></div> }
+          <p class="xsmall muted">{{ 'ui.6ee08e346341' | t }}</p></div>
+      </aside>
+    </div>
+  } @else { <div class="card"><sf-skeleton [lines]="8" /></div> }
+</div>
+

@@ -1,0 +1,19 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'nav.reports' | t }}</h1><p>{{ 'ui.a012613e6769' | t }}</p></div></div>
+  @if (!items()) { <div class="card"><sf-skeleton [lines]="5" /></div> }
+  <div class="stack" style="--gap:10px">
+    @for (r of items() ?? []; track r.id) {
+      <article class="card rep" [class.closed]="r.status !== 'OPEN'">
+        <div class="row between"><div><a [routerLink]="['/internships', r.offerId]"><strong>{{ r.offerTitle }}</strong></a><span class="small muted"> · {{ r.companyName }}</span></div>
+          <span class="tag" [class.miss]="r.status === 'OPEN'">{{ r.status }}</span></div>
+        <p class="small">{{ r.details }}</p>
+        <div class="row between xsmall muted"><span>{{ r.reason }} {{ 'ui.bb37dabe3e19' | t }} {{ r.reporterEmail }} · {{ r.createdAt | date: 'd MMM y HH:mm' : undefined : displayLanguage() }}</span>
+          @if (r.resolution) { <span>{{ 'ui.222707d26905' | t }} {{ r.resolution }}</span> }</div>
+        @if (r.status === 'OPEN') { <div class="row" style="--gap:6px"><button class="btn sm primary" type="button" (click)="resolve(r, 'RESOLVED')">{{ 'ui.ac7f958cc028' | t }}</button>
+          <button class="btn sm" type="button" (click)="resolve(r, 'DISMISSED')">{{ 'ui.70afe9eff3f2' | t }}</button><a class="btn sm ghost" routerLink="/admin/offers">{{ 'ui.cde8d2c305e7' | t }}</a></div> }
+      </article>
+    }
+  </div>
+  @if (items()?.length === 0) { <sf-empty icon="flag" [title]="'ui.7ddf06a38638' | t" [text]="'ui.a825928ba5b4' | t" /> }
+</div>
+  

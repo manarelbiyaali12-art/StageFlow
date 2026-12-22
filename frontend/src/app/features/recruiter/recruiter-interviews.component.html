@@ -1,0 +1,27 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'nav.interviews' | t }}</h1><p>{{ pending() }} {{ 'ui.67c96d08edfa' | t }} {{ reschedule() }} {{ 'ui.9a3cfa77f536' | t }}</p></div></div>
+  <div class="layout">
+    <sf-calendar [events]="items()" (select)="focus.set($event.id)" />
+    <aside class="stack" style="--gap:10px">
+      <h3>{{ 'ui.3b313af1e33b' | t }}</h3>
+      @for (i of sorted(); track i.id) {
+        <article class="card iv" [class.focus]="focus() === i.id">
+          <div class="row between nowrap"><strong class="small">{{ i.candidateName }}</strong><sf-status kind="interview" [status]="i.status" /></div>
+          <span class="xsmall muted">{{ i.offerTitle }}</span>
+          <span class="small"><svg lucideIcon="calendar" [size]="14"></svg> {{ i.scheduledAt | date: 'EEE d MMM · HH:mm' : undefined : displayLanguage() }} · {{ i.durationMinutes }} {{ 'ui.7092bfc1efad' | t }} {{ i.mode.toLowerCase() | sfText }}</span>
+          @if (i.studentMessage) { <p class="xsmall msg">“{{ i.studentMessage }}”</p> }
+          @if (i.internalNotes) { <p class="xsmall muted">{{ 'ui.9c3befe7e22c' | t }} {{ i.internalNotes }}</p> }
+          @if (i.status !== 'CANCELLED' && i.status !== 'COMPLETED') {
+            <div class="row" style="--gap:6px">
+              <button class="btn sm" type="button" (click)="edit(i)"><svg lucideIcon="calendar-sync"></svg>{{ (i.status === 'RESCHEDULE_REQUESTED' ? 'Propose new slot' : 'Edit') | sfText }}</button>
+              @if (isPast(i)) { <button class="btn sm" type="button" (click)="complete(i)"><svg lucideIcon="check"></svg>{{ 'ui.0911cce79bf0' | t }}</button> }
+              <button class="btn sm danger" type="button" (click)="cancel(i)">{{ 'common.cancel' | t }}</button>
+              <a class="btn sm ghost" [routerLink]="['/recruiter/offers', i.offerId, 'pipeline']" [queryParams]="{ application: i.applicationId }">{{ 'ui.d769ded7e87a' | t }}</a>
+            </div>
+          }
+        </article>
+      } @empty { <sf-empty icon="calendar-x" [title]="'ui.6cf291b18533' | t" [text]="'ui.30c3595a3383' | t" /> }
+    </aside>
+  </div>
+</div>
+

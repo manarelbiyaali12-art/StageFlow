@@ -1,0 +1,52 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'team.title' | t }}</h1><p>{{ 'team.subtitle' | t }}</p></div></div>
+  @if (team.error()) { <sf-error-state [message]="team.error()" (retry)="team.reload()" /> }
+  @else if (team.data(); as t) {
+    <div class="layout">
+      <section class="card" aria-labelledby="members-title">
+        <div class="card-head"><h3 id="members-title">{{ 'team.members' | t }} ({{ t.members.length }})</h3></div>
+        <ul class="list">
+          @for (m of t.members; track m.id) {
+            <li>
+              <sf-avatar [name]="m.fullName" [size]="36" />
+              <div class="grow"><strong class="small">{{ m.fullName }}@if (m.you) { <span class="muted"> ({{ 'team.you' | t }})</span> }</strong>
+                <div class="xsmall muted truncate">{{ m.email }} · {{ m.joinedAt | date: 'mediumDate' : undefined : displayLanguage() }}</div></div>
+              <span class="tag" [class.req]="m.role === 'OWNER'">{{ ('team.role.' + m.role) | td }}</span>
+              @if (t.canManage && !m.you) {
+                <button class="btn sm ghost" type="button" (click)="setRole(m, m.role === 'OWNER' ? 'MEMBER' : 'OWNER')">
+                  {{ (m.role === 'OWNER' ? 'team.makeMember' : 'team.makeOwner') | t }}</button>
+                <button class="btn sm danger" type="button" (click)="remove(m)" [attr.aria-label]="('team.remove' | t) + ' ' + m.fullName">{{ 'team.remove' | t }}</button>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+      <aside class="stack" style="--gap:16px">
+        @if (t.canManage) {
+          <form class="card stack" [formGroup]="form" (ngSubmit)="invite()" novalidate aria-labelledby="invite-title">
+            <h3 id="invite-title">{{ 'team.invite' | t }}</h3>
+            <div class="field"><label for="inv-email">{{ 'common.email' | t }}</label>
+              <input id="inv-email" class="input" type="email" formControlName="email" autocomplete="off" aria-describedby="inv-err" />
+              @if (form.controls.email.touched && form.controls.email.invalid) { <span id="inv-err" class="error">{{ 'auth.login.invalidEmail' | t }}</span> }</div>
+            <div class="field"><label for="inv-role">{{ 'ui.c3f104d13657' | t }}</label>
+              <select id="inv-role" class="select" formControlName="role"><option value="MEMBER">{{ 'team.role.MEMBER' | t }}</option><option value="OWNER">{{ 'team.role.OWNER' | t }}</option></select>
+              <span class="hint">{{ 'team.roleHint' | t }}</span></div>
+            <button class="btn primary" type="submit" [disabled]="sending()"><svg lucideIcon="send" aria-hidden="true"></svg>{{ 'team.invite' | t }}</button>
+          </form>
+          <section class="card" aria-labelledby="inv-list-title">
+            <h3 id="inv-list-title">{{ 'team.invitations' | t }}</h3>
+            <ul class="list">
+              @for (i of t.invitations; track i.id) {
+                <li><div class="grow"><span class="small truncate">{{ i.email }}</span><div class="xsmall muted">{{ ('team.role.' + i.role) | td }} · {{ i.createdAt | date: 'mediumDate' : undefined : displayLanguage() }}</div></div>
+                  <span class="tag" [class.warn]="i.status === 'PENDING'" [class.ok]="i.status === 'ACCEPTED'">{{ ('team.status.' + i.status) | td }}</span>
+                  @if (i.status === 'PENDING') { <button class="btn sm ghost" type="button" (click)="revoke(i)">{{ 'team.revoke' | t }}</button> }</li>
+              } @empty { <li class="small muted">—</li> }
+            </ul>
+          </section>
+        } @else {
+          <p class="card small muted">{{ 'team.readOnly' | t }}</p>
+        }
+      </aside>
+    </div>
+  } @else { <div class="card"><sf-skeleton [lines]="6" [height]="22" /></div> }
+</div>

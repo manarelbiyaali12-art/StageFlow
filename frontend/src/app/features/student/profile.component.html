@@ -1,0 +1,27 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'page.profile.title' | t }}</h1><p>{{ 'ui.cacdb24b80b6' | t }}</p></div>
+    <div class="row"><a class="btn" routerLink="/student/onboarding"><svg lucideIcon="wand-sparkles"></svg>{{ 'ui.f04e4186e42d' | t }}</a>
+      <button class="btn primary" type="button" (click)="save()" [disabled]="saving() || !profile()"><svg lucideIcon="save"></svg>{{ (saving() ? 'Saving…' : 'Save changes') | sfText }}</button></div>
+  </div>
+  @if (profile(); as p) {
+    <div class="layout">
+      <div class="stack" style="--gap:16px">
+        <section class="card"><div class="card-head"><h3>{{ 'ui.b1b9e593871d' | t }}</h3></div><sf-profile-fields [form]="form" section="personal" /></section>
+        <section class="card"><div class="card-head"><h3>{{ 'ui.aaf87fe57ae6' | t }}</h3></div><sf-profile-fields [form]="form" section="education" /></section>
+        <section class="card"><div class="card-head"><h3>{{ 'match.crit.skills' | t }}</h3><span class="xsmall muted">{{ skills().length }} {{ 'ui.134fe699ebe5' | t }}</span></div>
+          <sf-skill-editor [(skills)]="skills" /></section>
+        <section class="card"><div class="card-head"><h3>{{ 'ui.9acc454ce546' | t }}</h3></div><sf-profile-fields [form]="form" section="preferences" /></section>
+        <section class="card"><div class="card-head"><h3>{{ 'ui.02ff63cfccb4' | t }}</h3></div><sf-profile-fields [form]="form" section="links" /></section>
+      </div>
+      <aside class="stack side" style="--gap:16px">
+        <div class="card stack" style="--gap:12px">
+          <div class="row nowrap"><sf-score-ring [score]="p.completeness" [size]="64" /><div><strong>{{ 'ui.491db6f8dc47' | t }}</strong><p class="xsmall muted">{{ 'ui.4200263d8010' | t }}</p></div></div>
+          <ul class="checklist">@for (c of p.checklist; track c.key) { <li [class.done]="c.done"><svg [lucideIcon]="c.done ? 'circle-check' : 'circle'" [size]="15"></svg>{{ c.label | sfText }}</li> }</ul>
+        </div>
+        <div class="card"><div class="card-head"><h3>{{ 'ui.676d79a3499b' | t }}</h3></div><sf-resume-manager [(resumes)]="resumes" /></div>
+        <p class="xsmall muted"><svg lucideIcon="lock" [size]="12" style="display:inline"></svg> {{ 'ui.ec0005149cce' | t }}</p>
+      </aside>
+    </div>
+  } @else { <div class="card"><sf-skeleton [lines]="10" /></div> }
+</div>
+

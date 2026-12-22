@@ -1,0 +1,47 @@
+<div class="page">
+  @if (d(); as d) {
+    <div class="page-head">
+      <div><h1><bdi dir="auto">{{ d.companyName }}</bdi></h1><p class="row" style="--gap:6px">{{ 'ui.888ce698389d' | t }}
+        @if (d.companyVerified) { <span class="tag accent"><svg lucideIcon="badge-check"></svg>{{ 'ui.aed3b8c6a7c0' | t }}</span> } @else { <span class="tag warn">{{ 'ui.84e8a46358c6' | t }}</span> }</p></div>
+      <a class="btn primary" routerLink="/recruiter/offers/new"><svg lucideIcon="plus"></svg>{{ 'ui.ad43a620f2ea' | t }}</a>
+    </div>
+    <div class="grid grid-4">
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="radio"></svg>{{ 'ui.b4af5798029b' | t }}</span><span class="kpi-value">{{ d.offersByStatus['PUBLISHED'] }}</span>
+        <span class="kpi-foot">@if (language() === 'fr') { {{ offerCounts(d.offersByStatus) }} } @else { {{ d.offersByStatus['DRAFT'] }} {{ 'ui.57eb4a20cad8' | t }} {{ d.offersByStatus['PAUSED'] }} {{ 'ui.d67147fdbb27' | t }} {{ d.offersByStatus['CLOSED'] }} {{ 'ui.ea88fbaa99b7' | t }} }</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="inbox"></svg>{{ 'sd.applications' | t }}</span><span class="kpi-value">{{ d.totalApplications }}</span>
+        <span class="kpi-foot">+{{ d.newApplicationsThisWeek }} {{ 'ui.519154f54312' | t }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="timer"></svg>{{ 'ui.6c9dba758230' | t }}</span>
+        <span class="kpi-value">{{ d.avgHoursToFirstResponse !== null && d.avgHoursToFirstResponse !== undefined ? formatHours(d.avgHoursToFirstResponse) : '—' }}</span>
+        <span class="kpi-foot">{{ 'ui.f6e5effee6ec' | t }}</span></div>
+      <div class="card kpi"><span class="kpi-label"><svg lucideIcon="calendar-clock"></svg>{{ 'sd.upcoming' | t }}</span><span class="kpi-value">{{ d.upcomingInterviews }}</span>
+        <span class="kpi-foot">{{ 'ui.cc2fab6a87de' | t }} {{ rate(d.shortlistRate) }} {{ ('ui.dea1aca8c942' | t).slice(1) }} {{ rate(d.acceptanceRate) }}</span></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:16px">
+      <section class="card"><div class="card-head"><h3>{{ 'ui.46d2ec231e12' | t }}</h3><span class="xsmall muted">{{ 'ui.2940f68ffc9f' | t }}</span></div>
+        @if (d.totalApplications) { <sf-chart kind="funnel" [data]="funnel()" [height]="240" [ariaLabel]="'ui.46d2ec231e12' | t" /> } @else { <sf-empty icon="funnel" [title]="'ui.14948f58785b' | t" /> }</section>
+      <section class="card"><div class="card-head"><h3>{{ 'sd.perWeek' | t }}</h3><span class="xsmall muted">{{ 'ui.aa8b981a6a12' | t }}</span></div>
+        <sf-chart kind="line" [data]="weekly()" [height]="240" [ariaLabel]="'sd.perWeek' | t" /></section>
+    </div>
+    <div class="grid main" style="margin-top:16px">
+      <section class="card">
+        <div class="card-head"><h3>{{ 'ui.f70e9106f609' | t }}</h3><a class="small" routerLink="/recruiter/offers">{{ 'ui.d1c539f57118' | t }}</a></div>
+        <div class="table-wrap" style="border:0"><table class="table">
+          <thead><tr><th>{{ 'ui.3898b9aa0620' | t }}</th><th>{{ 'ui.bae7d5be7082' | t }}</th><th>{{ 'ui.24be61285e09' | t }}</th><th>{{ 'sd.applications' | t }}</th><th>{{ 'sd.shortlisted' | t }}</th><th>{{ 'landing.step.hired' | t }}</th><th>{{ 'ui.38a6069207f3' | t }}</th><th></th></tr></thead>
+          <tbody>@for (o of d.offers; track o.offerId) {
+            <tr><td><strong class="small"><bdi dir="auto">{{ o.title }}</bdi></strong></td><td><sf-status kind="offer" [status]="o.status" /></td><td class="tnum">{{ o.views | number }}</td>
+              <td class="tnum">{{ o.applications }}</td><td class="tnum">{{ o.shortlisted }}</td><td class="tnum">{{ o.accepted }}</td><td class="tnum">{{ o.conversionRate }}%</td>
+              <td><a class="btn sm" [routerLink]="['/recruiter/offers', o.offerId, 'pipeline']">{{ 'ui.32b1d5a78493' | t }}</a></td></tr>
+          } @empty { <tr><td colspan="8" class="muted small">{{ 'ui.0ddfb8668e34' | t }}</td></tr> }</tbody></table></div>
+      </section>
+      <aside class="stack" style="--gap:16px">
+        <section class="card"><div class="card-head"><h3>{{ 'sd.activity' | t }}</h3></div>
+          <ul class="activity">@for (a of d.recentActivity; track $index) {
+            <li><a [routerLink]="a.link"><strong class="small"><bdi dir="auto">{{ a.title }}</bdi></strong><span class="xsmall muted">{{ label(a.status) }} · <bdi dir="auto">{{ a.detail }}</bdi> · {{ a.at | timeAgo }}</span></a></li>
+          } @empty { <li class="small muted">{{ 'ui.8bdea3215339' | t }}</li> }</ul></section>
+        <section class="card"><div class="card-head"><h3>{{ 'ui.8754672bbf0f' | t }}</h3></div>
+          <div class="row" style="--gap:6px">@for (s of skills(); track s.name) { <span class="tag">{{ s.name }} · {{ s.count }}</span> }</div></section>
+      </aside>
+    </div>
+  } @else if (state.error()) { <sf-error-state [message]="state.error()" (retry)="state.reload()" /> } @else { <div class="grid grid-4">@for (i of [1,2,3,4]; track i) { <div class="card"><sf-skeleton [lines]="3" /></div> }</div> }
+</div>
+

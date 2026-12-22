@@ -1,0 +1,46 @@
+path	decision
+CHANGELOG.md	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+CHECKPOINT_STATUS.md	Validation retained / manual merge below
+DELIVERY_CHECKLIST.md	Validation retained / manual merge below
+FINAL_AUDIT_REPORT.md	Validation retained / manual merge below
+PROJECT_STATUS.md	Validation retained / manual merge below
+RC4_STATUS.md	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+README.md	Validation retained / manual merge below
+START_HERE.md	Validation retained / manual merge below
+ai-engine/.dockerignore	Validation retained / manual merge below
+ai-engine/Dockerfile	Validation retained / manual merge below
+ai-engine/requirements.txt	Validation retained / manual merge below
+ai-engine/stageflow_nlp/engine.py	Validation retained / manual merge below
+ai-engine/stageflow_nlp/ocr_server.py	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+ai-engine/stageflow_nlp/ocr_worker.py	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+ai-engine/tests/test_engine.py	RC4 change imported
+ai-evaluation/evaluate_nlp.py	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+backend/src/main/java/dev/stageflow/matching/text/ConceptMatcher.java	RC4 change imported
+backend/src/main/java/dev/stageflow/security/AuthUserConverter.java	Validation retained / manual merge below
+backend/src/main/java/dev/stageflow/student/OcrClient.java	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+backend/src/main/java/dev/stageflow/student/ResumeService.java	Validation retained / manual merge below
+backend/src/main/java/dev/stageflow/student/ResumeTextExtractor.java	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+backend/src/main/resources/application.yml	Validation retained / manual merge below
+backend/src/test/java/dev/stageflow/it/TeamIntegrationTest.java	Validation retained / manual merge below
+collect-backend-reports.ps1	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+deliverables/validation/rc4/java-offline.log	RC4 change imported
+deliverables/validation/rc4/ocr-transport.log	RC4 change imported
+deliverables/validation/rc4/python-tests.log	RC4 change imported
+deliverables/validation/rc4/python_nlp_benchmark.json	RC4 change imported
+deliverables/validation/rc4/static-config.log	RC4 change imported
+docker-compose.ocr.yml	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+docs/RC4_OCR_AND_VALIDATION.md	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+frontend/nginx.conf	Validation retained / manual merge below
+frontend/src/app/app.routes.ts	RC4 change imported
+frontend/src/app/features/public/internship-detail.component.ts	RC4 change imported
+frontend/src/app/shared/messages-route.component.ts	RC4 change imported
+scripts/validation/OfflineOcrCheck.java	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+scripts/validation/OfflineV3Check.java	RC4 change imported
+scripts/validation/run-rc4-ocr.sh	excluded or superseded by authenticated integrated OCR, existing collection script or historical docs
+ai-engine/stageflow_nlp/engine.py	Merged RC4 contextual rules + Arabic conjunction + precompiled regex
+backend/src/main/java/dev/stageflow/ai/PrivateAiTransport.java	New bounded authenticated transport, verified in isolation
+backend/src/main/java/dev/stageflow/student/ResumeService.java	Authenticated low-text OCR fallback, preserve longer local text
+backend/src/test/java/dev/stageflow/it/TeamIntegrationTest.java	Combined revocation and owner tests; not executed with Spring
+frontend/nginx.conf	API noindex/no-store plus existing timeouts and strict cache
+.github/workflows/private-ai-mfa.yml	New transport check, not executed on GitHub
+.github/workflows/codeql.yml	Manual only; private plan eligibility must be checked

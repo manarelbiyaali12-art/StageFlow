@@ -1,0 +1,68 @@
+<div class="shell" [class.collapsed]="collapsed()" [class.mobile-open]="mobileOpen()">
+  <aside class="sidebar" [attr.aria-label]="roleLabel()">
+    <div class="brand row between nowrap">
+      <a routerLink="/" aria-label="StageFlow"><sf-logo [compact]="collapsed()" /></a>
+      <button class="btn icon sm ghost collapse-btn" type="button" (click)="toggleCollapsed()" [attr.aria-label]="(collapsed() ? 'shell.expand' : 'shell.collapse') | t"
+              [attr.aria-expanded]="!collapsed()">
+        <svg [lucideIcon]="collapsed() ? 'panel-left-open' : 'panel-left-close'" [size]="16" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <div class="space">
+      <span class="role-pill">{{ roleLabel() }}</span>
+      @if (!collapsed() && auth.user()?.companyName) { <span class="xsmall muted truncate">{{ auth.user()?.companyName }}</span> }
+    </div>
+    <nav class="menu" [attr.aria-label]="roleLabel()">
+      @for (item of nav(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }" (click)="mobileOpen.set(false)"
+           [attr.title]="collapsed() ? (item.label | t) : null" ariaCurrentWhenActive="page">
+          <svg [lucideIcon]="item.icon" [size]="18" aria-hidden="true"></svg><span>{{ item.label | t }}</span>
+        </a>
+      }
+    </nav>
+    <div class="side-foot">
+      <span class="live xsmall" [attr.data-status]="realtime.status()" role="status">
+        <span class="dot" aria-hidden="true"></span><span>{{ (realtime.status() === 'live' ? 'shell.realtimeLive' : 'shell.realtimeRetrying') | t }}</span>
+      </span>
+      <a routerLink="/internships" class="small muted"><svg lucideIcon="globe" [size]="16" aria-hidden="true"></svg><span>{{ 'shell.publicSite' | t }}</span></a>
+    </div>
+  </aside>
+  <div class="scrim" (click)="mobileOpen.set(false)" aria-hidden="true"></div>
+  <div class="main">
+    @if (meta.demoMode()) { <div class="demo-banner" role="note"><svg lucideIcon="flask-conical" [size]="13" aria-hidden="true"></svg>{{ 'common.demoBannerShort' | t }}</div> }
+    <header class="topbar">
+      <button class="btn icon sm ghost burger" type="button" (click)="mobileOpen.set(true)" [attr.aria-label]="'nav.menu' | t"><svg lucideIcon="menu" [size]="18" aria-hidden="true"></svg></button>
+      <nav class="crumbs small" [attr.aria-label]="'ui.c766e665183d' | t">
+        @for (c of crumbs(); track c.url; let last = $last) {
+          @if (!last) { <a [routerLink]="c.url">{{ c.label }}</a><svg lucideIcon="chevron-right" [size]="14" class="chev" aria-hidden="true"></svg> }
+          @else { <span aria-current="page">{{ c.label }}</span> }
+        }
+      </nav>
+      <div class="grow"></div>
+      <button class="search-btn" type="button" (click)="palette.open.set(true)" aria-keyshortcuts="Control+K">
+        <svg lucideIcon="search" [size]="15" aria-hidden="true"></svg><span>{{ 'shell.searchJump' | t }}</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="btn icon ghost" type="button" (click)="theme.toggle()" [attr.aria-label]="(theme.theme() === 'dark' ? 'common.theme.light' : 'common.theme.dark') | t">
+        <svg [lucideIcon]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="18" aria-hidden="true"></svg>
+      </button>
+      <sf-notification-bell />
+      <button class="user" type="button" [cdkMenuTriggerFor]="userMenu" [attr.aria-label]="initials() + ' — ' + ('shell.account' | t)">
+        <sf-avatar [name]="auth.user()?.fullName ?? '?'" [size]="32" />
+      </button>
+      <ng-template #userMenu>
+        <div class="dropdown" cdkMenu>
+          <div class="who"><strong class="small">{{ auth.user()?.fullName }}</strong><span class="xsmall muted">{{ auth.user()?.email }}</span></div>
+          @if (auth.role() === 'STUDENT') { <button cdkMenuItem (click)="router.navigateByUrl('/student/profile')"><svg lucideIcon="user-round" [size]="15" aria-hidden="true"></svg>{{ 'nav.profile' | t }}</button> }
+          @if (auth.role() === 'RECRUITER') { <button cdkMenuItem (click)="router.navigateByUrl('/recruiter/company')"><svg lucideIcon="building" [size]="15" aria-hidden="true"></svg>{{ 'nav.companyProfile' | t }}</button> }
+          <button cdkMenuItem (click)="router.navigateByUrl('/settings')"><svg lucideIcon="settings" [size]="15" aria-hidden="true"></svg>{{ 'shell.settings' | t }}</button>
+          <div class="langs" role="group" [attr.aria-label]="'common.language' | t">
+            @for (l of i18n.languages; track l.code) {
+              <button cdkMenuItem [class.current]="l.code === i18n.lang" (click)="i18n.setLanguage(l.code)" [attr.lang]="l.code">{{ l.label }}</button>
+            }
+          </div>
+          <button cdkMenuItem (click)="auth.logout()"><svg lucideIcon="log-out" [size]="15" aria-hidden="true"></svg>{{ 'shell.logout' | t }}</button>
+        </div>
+      </ng-template>
+    </header>
+    <main id="main" class="content" tabindex="-1"><router-outlet /></main>
+  </div>
+</div>

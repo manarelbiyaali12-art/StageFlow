@@ -1,0 +1,36 @@
+<div class="page onboarding">
+  <div class="head"><span class="eyebrow">{{ 'ui.39486b897dab' | t }} {{ index() + 1 }} {{ 'ui.de04fa0e29f9' | t }} {{ steps.length }}</span><h1>{{ (steps[index()].title) | sfText }}</h1><p class="muted">{{ (steps[index()].text) | sfText }}</p></div>
+  <div class="progress" role="progressbar" [attr.aria-valuenow]="index() + 1" aria-valuemin="1" [attr.aria-valuemax]="steps.length"><span [style.width.%]="((index() + 1) / steps.length) * 100"></span></div>
+  <ol class="rail">
+    @for (s of steps; track s.key; let i = $index) {
+      <li [class.active]="i === index()" [class.done]="i < index()"><button type="button" (click)="go(i)" [disabled]="saving()"><svg [lucideIcon]="i < index() ? 'check' : s.icon" [size]="15"></svg><span>{{ (s.key) | sfText }}</span></button></li>
+    }
+  </ol>
+  <section class="card body">
+    @if (!profile()) { <sf-skeleton [lines]="6" /> } @else {
+      @switch (steps[index()].key) {
+        @case ('Personal') { <sf-profile-fields [form]="form" section="personal" /> }
+        @case ('Education') { <sf-profile-fields [form]="form" section="education" /> }
+        @case ('Skills') { <sf-skill-editor [(skills)]="skills" /> }
+        @case ('Preferences') { <sf-profile-fields [form]="form" section="preferences" /> }
+        @case ('Resume') { <sf-resume-manager [(resumes)]="resumes" /><div style="margin-top:16px"><sf-profile-fields [form]="form" section="links" /></div> }
+        @case ('Done') {
+          <div class="done">
+            <div class="burst"><svg lucideIcon="party-popper" [size]="30"></svg></div>
+            <h2>{{ 'ui.5ee1bdd2e61c' | t }} {{ profile()!.completeness }}{{ 'ui.dfdcd775c1cc' | t }}</h2>
+            <p class="muted">{{ 'ui.d529585752f3' | t }}</p>
+            <div class="row" style="justify-content:center"><a class="btn primary lg" routerLink="/student/explore">{{ 'page.explore.title' | t }}</a><a class="btn lg" routerLink="/student">{{ 'ui.e5fa87580e11' | t }}</a></div>
+          </div>
+        }
+      }
+    }
+  </section>
+  @if (steps[index()].key !== 'Done') {
+    <div class="row between foot">
+      <button class="btn ghost" type="button" (click)="go(index() - 1)" [disabled]="index() === 0 || saving()">{{ 'common.back' | t }}</button>
+      <div class="row"><a class="btn ghost" routerLink="/student">{{ 'ui.4d8bc1f628a1' | t }}</a>
+        <button class="btn primary" type="button" (click)="next()" [disabled]="saving()">{{ (saving() ? 'Saving…' : 'Save & continue') | sfText }}<svg lucideIcon="arrow-right"></svg></button></div>
+    </div>
+  }
+</div>
+

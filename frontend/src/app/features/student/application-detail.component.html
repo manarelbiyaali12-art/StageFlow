@@ -1,0 +1,31 @@
+<div class="page">
+  @if (d(); as d) {
+    <a class="small muted back" routerLink="/student/applications"><svg lucideIcon="arrow-left" [size]="15"></svg>{{ 'ui.5bba478bcf25' | t }}</a>
+    <div class="card head">
+      <sf-company-logo [name]="d.summary.company.name" [color]="d.summary.company.brandColor" [size]="56" />
+      <div class="grow"><h2>{{ d.summary.offerTitle }}</h2><p class="muted small">{{ d.summary.company.name }} · {{ d.summary.city }} {{ 'ui.f050fb1808d9' | t }} {{ d.summary.submittedAt | date: 'mediumDate' : undefined : displayLanguage() }}</p></div>
+      <sf-status [status]="d.summary.status" />
+    </div>
+    <div class="layout">
+      <section class="card"><div class="card-head"><h3>{{ 'ui.018514a3d58a' | t }}</h3><span class="xsmall muted">{{ 'ui.ba7928ac6a5f' | t }}</span></div>
+        <sf-timeline [history]="d.history" [interviews]="d.interviews" /></section>
+      <aside class="stack" style="--gap:16px">
+        <div class="card stack" style="--gap:10px">
+          <h3>{{ 'ui.c3cd636a585b' | t }}</h3>
+          <a class="btn block" [routerLink]="['/internships', d.summary.offerId]"><svg lucideIcon="external-link"></svg>{{ 'ui.d6b3c96c5543' | t }}</a>
+          <button class="btn block" type="button" (click)="message()"><svg lucideIcon="message-circle"></svg>{{ 'ui.09d71d2379f7' | t }}</button>
+          @if (d.interviews.length) { <a class="btn block" routerLink="/student/interviews"><svg lucideIcon="calendar-days"></svg>{{ 'page.interviews.title' | t }}</a> }
+          @if (d.summary.withdrawable) { <button class="btn danger block" type="button" (click)="withdraw()"><svg lucideIcon="undo-2"></svg>{{ 'ui.e112e0945de9' | t }}</button> }
+        </div>
+        <div class="card stack" style="--gap:10px">
+          <h3>{{ 'ui.8fd3536888c8' | t }}</h3>
+          <div class="row between small"><span class="muted">{{ 'ui.b3bd0b5a7049' | t }}</span>
+            @if (d.resumeFilename) { <button class="btn sm" type="button" (click)="downloadResume()"><svg lucideIcon="download"></svg>{{ d.resumeFilename }}</button> } @else { <span>—</span> }</div>
+          <div class="small"><span class="muted">{{ 'ui.80c40a5c8be5' | t }}</span><p class="pre-line letter">{{ d.coverLetter || 'No cover letter.' }}</p></div>
+          @if (d.summary.matchScore !== null && d.summary.matchScore !== undefined) { <div class="row between small"><span class="muted">{{ 'ui.2be559ea874d' | t }}</span><strong class="tnum">{{ d.summary.matchScore }}%</strong></div> }
+        </div>
+      </aside>
+    </div>
+  } @else { <div class="card"><sf-skeleton [lines]="8" /></div> }
+</div>
+

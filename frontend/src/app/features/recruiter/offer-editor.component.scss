@@ -1,0 +1,15 @@
+.editor { max-width: 960px; }
+.back { display: inline-flex; gap: 6px; align-items: center; margin-bottom: 12px; }
+.steps { list-style: none; display: flex; gap: 6px; padding: 0; margin: 0 0 14px; flex-wrap: wrap; }
+.steps button { display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px 6px 6px; border-radius: 99px; border: 1px solid var(--sf-border); background: var(--sf-surface); cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--sf-ink-3); }
+.steps span { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--sf-surface-2); font-size: 0.72rem; }
+.steps .active button { color: var(--sf-ink); border-color: var(--sf-primary); } .steps .active span { background: var(--sf-primary); color: var(--sf-on-primary); }
+.steps .done span { background: var(--sf-accent-soft); color: var(--sf-accent); }
+.body { animation: sf-fade-up 260ms var(--sf-ease); }
+.full { grid-column: 1 / -1; }
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.skill-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.skill-list li { display: flex; gap: 10px; align-items: center; padding: 8px 8px 8px 14px; border: 1px solid var(--sf-border); border-radius: var(--sf-radius); }
+.foot { margin-top: 16px; }
+.preview { background: var(--sf-surface-2); padding: 20px; border-radius: var(--sf-radius); }
+  

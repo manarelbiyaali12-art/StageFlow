@@ -1,0 +1,37 @@
+<div class="page" style="max-width:860px">
+  <div class="page-head"><div><h1>{{ 'settings.title' | t }}</h1><p>{{ 'settings.subtitle' | t }}</p></div></div>
+  <section class="card stack" aria-labelledby="appearance-title">
+    <h3 id="appearance-title">{{ 'settings.appearance' | t }}</h3>
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="lang">{{ 'common.language' | t }}</label>
+        <select id="lang" class="select" [ngModel]="i18n.lang" (ngModelChange)="setLang($event)">
+          @for (l of i18n.languages; track l.code) { <option [value]="l.code">{{ l.label }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <span class="label" id="theme-label">{{ 'ui.a797e30923ac' | t }}</span>
+        <div class="segmented" role="group" aria-labelledby="theme-label">
+          <button type="button" [class.active]="theme.theme() === 'light'" [attr.aria-pressed]="theme.theme() === 'light'" (click)="theme.set('light')"><svg lucideIcon="sun" aria-hidden="true"></svg>{{ 'common.theme.light' | t }}</button>
+          <button type="button" [class.active]="theme.theme() === 'dark'" [attr.aria-pressed]="theme.theme() === 'dark'" (click)="theme.set('dark')"><svg lucideIcon="moon" aria-hidden="true"></svg>{{ 'common.theme.dark' | t }}</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="card stack" style="margin-top:16px" aria-labelledby="notif-title">
+    <h3 id="notif-title">{{ 'settings.notifications' | t }}</h3>
+    <p class="small muted">{{ 'settings.notificationsHint' | t }}</p>
+    @if (prefs.error()) { <sf-error-state [message]="prefs.error()" (retry)="prefs.reload()" /> }
+    @else if (prefs.data(); as p) {
+      <ul class="prefs">
+        @for (item of items; track item.key) {
+          @if (!item.studentOnly || auth.role() === 'STUDENT') {
+            <li><label class="check"><input type="checkbox" [checked]="p[item.key]" [disabled]="saving()"
+                (change)="toggle(item.key, $any($event.target).checked)" />{{ item.label | t }}</label></li>
+          }
+        }
+      </ul>
+    } @else { <sf-skeleton [lines]="4" [height]="20" /> }
+  </section>
+  <sf-security-settings />
+</div>

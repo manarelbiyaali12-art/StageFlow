@@ -1,0 +1,13 @@
+.onboarding { max-width: 860px; }
+.head { margin-bottom: 18px; } .head h1 { margin-top: 6px; } .head p { margin-top: 6px; }
+.progress { height: 6px; background: var(--sf-surface-3); border-radius: 99px; overflow: hidden; }
+.progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--sf-primary), var(--sf-accent)); transition: width 400ms var(--sf-ease); }
+.rail { list-style: none; display: flex; gap: 6px; padding: 0; margin: 16px 0; flex-wrap: wrap; }
+.rail button { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--sf-border); background: var(--sf-surface); border-radius: 99px; padding: 5px 12px; font-size: 0.8rem; font-weight: 600; color: var(--sf-ink-3); cursor: pointer; }
+.rail .active button { border-color: var(--sf-primary); color: var(--sf-primary-ink); background: var(--sf-primary-soft); }
+.rail .done button { color: var(--sf-accent); }
+.body { min-height: 240px; animation: sf-fade-up 300ms var(--sf-ease); }
+.foot { margin-top: 16px; }
+.done { text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 24px; }
+.burst { width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center; background: var(--sf-accent-soft); color: var(--sf-accent); animation: sf-pop 400ms var(--sf-ease); }
+  

@@ -1,0 +1,188 @@
+<!-- ============================== HERO ============================== -->
+<section class="hero">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="stack hero-copy" style="--gap:22px">
+      <span class="pill enter"><span class="dot"></span>{{ 'landing.pill' | t }}</span>
+      <h1 class="enter enter-1" dir="ltr" lang="en">{{ 'ui.e910a330071b' | t }}<br />{{ 'ui.be196d546bdf' | t }}<br /><span class="flow-word">{{ 'ui.a89ab046cbe4' | t }}</span></h1>
+      <p class="lead enter enter-2">{{ 'landing.lead' | t }}</p>
+      <form class="hero-search enter enter-3" (ngSubmit)="search()" role="search">
+        <div class="input-icon grow"><svg lucideIcon="search" aria-hidden="true"></svg>
+          <input class="input" [(ngModel)]="q" name="q" [placeholder]="'landing.searchPlaceholder' | t" [attr.aria-label]="'landing.searchButton' | t" /></div>
+        <div class="input-icon city-filter"><svg lucideIcon="map-pin" aria-hidden="true"></svg>
+          <input class="input" [(ngModel)]="city" name="city" [placeholder]="'landing.city' | t" [attr.aria-label]="'landing.city' | t" /></div>
+        <button class="btn primary lg" type="submit">{{ 'landing.searchButton' | t }}</button>
+      </form>
+      <div class="hero-actions row enter enter-3">
+        <a class="btn primary lg" routerLink="/internships">{{ 'landing.discover' | t }}<svg lucideIcon="arrow-right" class="flip-rtl"></svg></a>
+        <a class="btn lg" routerLink="/register" [queryParams]="{as:'recruiter'}">{{ 'landing.companyCta' | t }}</a>
+      </div>
+      <div class="row quick enter enter-4" style="--gap:8px">
+        <span class="xsmall muted">{{ 'landing.popular' | t }}</span>
+        @for (t of popular; track t) { <button type="button" class="chip" (click)="q = t; search()">{{ t }}</button> }
+      </div>
+    </div>
+
+    <!-- Signature visual: the application flow line -->
+    <div class="flow-visual enter enter-2" aria-hidden="true">
+      <div class="flow-card card">
+        <span class="preview-label">{{ 'landing.preview' | t }}</span>
+        <div class="row between nowrap">
+          @if (offers()[0]; as featured) {
+            <div class="row nowrap"><sf-company-logo [name]="featured.company.name" [color]="featured.company.brandColor" [size]="42" /><div><strong class="small">{{ featured.title }}</strong><div class="xsmall muted">{{ featured.company.name }} · {{ featured.city }}</div></div></div>
+            <span class="tag ok">{{ 'landing.openOffer' | t }}</span>
+          } @else {
+            <div class="row nowrap"><span class="fake-logo">S</span><div><strong class="small">StageFlow</strong><div class="xsmall muted">{{ 'landing.preview' | t }}</div></div></div>
+          }
+        </div>
+        <svg class="flow-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
+          <path class="flow-track" d="M10 90 C 80 90, 90 30, 160 30 S 250 90, 310 60 S 370 20, 390 22" />
+          <path class="flow-progress" d="M10 90 C 80 90, 90 30, 160 30 S 250 90, 310 60 S 370 20, 390 22" />
+        </svg>
+        <ol class="steps">
+          @for (s of steps; track s.label; let i = $index) {
+            <li [class.done]="i === 0" [style.animation-delay.ms]="600 + i * 260"><span class="node"><svg [lucideIcon]="s.icon" [size]="13"></svg></span>{{ s.label }}</li>
+          }
+        </ol>
+      </div>
+      <div class="float f1 card"><svg lucideIcon="circle-check" [size]="16"></svg><span class="small"><strong>{{ 'landing.track' | t }}</strong></span></div>
+      <div class="float f2 card"><svg lucideIcon="calendar-clock" [size]="16"></svg><span class="small">{{ 'landing.interviews' | t }}</span></div>
+    </div>
+  </div>
+
+  <div class="container stats">
+    @if (stats(); as s) {
+      <div><span class="num tnum">{{ s.openOffers | number }}</span><span class="muted small">{{ 'landing.stats.offers' | t }}</span></div>
+      <div><span class="num tnum">{{ s.companies | number }}</span><span class="muted small">{{ 'landing.stats.companies' | t }}</span></div>
+      <div><span class="num tnum">{{ s.students | number }}</span><span class="muted small">{{ 'landing.stats.students' | t }}</span></div>
+      <div><span class="num tnum">{{ s.applications | number }}</span><span class="muted small">{{ 'landing.stats.applications' | t }}</span></div>
+    } @else if (statsError()) {
+      <div class="stats-error" role="status">{{ 'landing.statsUnavailable' | t }} <button type="button" class="btn sm" (click)="loadStats()">{{ 'common.retry' | t }}</button></div>
+    } @else {
+      @for (i of [1,2,3,4]; track i) { <sf-skeleton [lines]="2" [height]="18" /> }
+    }
+    <p class="xsmall muted stats-note">{{ 'landing.stats.note' | t }}</p>
+  </div>
+</section>
+
+<!-- ============================ RECENT OFFERS ======================= -->
+<section class="container section">
+  <div class="section-head">
+    <div><span class="eyebrow">{{ 'landing.recent.eyebrow' | t }}</span><h2>{{ 'landing.recent.title' | t }}</h2></div>
+    <a class="btn" routerLink="/internships">{{ 'landing.viewAll' | t }}<svg lucideIcon="arrow-right" class="flip-rtl"></svg></a>
+  </div>
+  <div class="grid grid-3">
+    @if (offersState() === 'loading') {
+      @for (i of [1,2,3]; track i) { <div class="card"><sf-skeleton [lines]="5" /></div> }
+    } @else if (offersState() === 'error') {
+      <div class="card full-grid" role="status"><p>{{ 'landing.offline' | t }}</p><button type="button" class="btn" (click)="loadOffers()">{{ 'common.retry' | t }}</button></div>
+    } @else {
+      @for (o of offers(); track o.id) { <sf-offer-card [offer]="o" /> }
+      @empty { <div class="card full-grid" role="status">{{ 'landing.none' | t }}</div> }
+    }
+  </div>
+</section>
+
+<!-- ============================== CATEGORIES ======================== -->
+<section class="container section">
+  <div class="section-head"><div><span class="eyebrow">{{ 'landing.fields.eyebrow' | t }}</span><h2>{{ 'landing.fields.title' | t }}</h2></div></div>
+  <div class="cats">
+    @for (c of catalog.categories(); track c.id) {
+      <a class="cat" routerLink="/internships" [queryParams]="{ categoryId: c.id }"><svg [lucideIcon]="catIcon(c.slug)" [size]="20"></svg>{{ c.name }}</a>
+    }
+  </div>
+</section>
+
+<!-- ============================== HOW IT WORKS ====================== -->
+<section class="band">
+  <div class="container section">
+    <div class="section-head center"><div><span class="eyebrow">{{ 'landing.how.eyebrow' | t }}</span><h2>{{ 'landing.how.title' | t }}</h2></div></div>
+    <div class="grid grid-3">
+      @for (s of how; track s.title; let i = $index) {
+        <div class="card how"><span class="step-num">{{ i + 1 }}</span><svg [lucideIcon]="s.icon" [size]="22" class="how-ic"></svg>
+          <h3>{{ s.title }}</h3><p class="muted small">{{ s.text }}</p></div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ============================== SMART MATCH ======================= -->
+<section class="container section split">
+  <div class="stack" style="--gap:16px">
+    <span class="eyebrow">{{ 'ui.7796d61b5881' | t }}</span>
+    <h2>{{ 'landing.match.title' | t }}</h2>
+    <p class="muted">{{ 'landing.match.body' | t }}</p>
+    <ul class="checks">
+      <li><svg lucideIcon="circle-check" [size]="18"></svg>{{ 'landing.match.check1' | t }}</li>
+      <li><svg lucideIcon="circle-check" [size]="18"></svg>{{ 'landing.match.check2' | t }}</li>
+      <li><svg lucideIcon="circle-check" [size]="18"></svg>{{ 'landing.match.check3' | t }}</li>
+    </ul>
+    <a class="btn primary" routerLink="/register" [queryParams]="{ as: 'student' }" style="align-self:flex-start">{{ 'landing.match.cta' | t }}<svg lucideIcon="arrow-right"></svg></a>
+  </div>
+  <div class="card match-demo" [attr.aria-label]="'landing.match.aria' | t">
+    <div class="row between"><span class="eyebrow">{{ 'landing.match.example' | t }}</span><span class="tag">{{ 'landing.match.illustration' | t }}</span></div>
+    @for (c of demoCriteria; track c.label) {
+      <div class="crit"><div class="row between small nowrap"><span>{{ c.label }}</span><span class="tnum muted">{{ c.earned }} / {{ c.weight }}</span></div>
+        <div class="bar"><span [style.width.%]="(c.earned / c.weight) * 100"></span></div></div>
+    }
+    <div class="row" style="--gap:6px"><span class="tag ok">Angular</span><span class="tag ok">TypeScript</span><span class="tag ok">Java</span><span class="tag miss">Docker</span></div>
+  </div>
+</section>
+
+<!-- ============================== AUDIENCES ========================= -->
+<section class="container section grid grid-2 audiences">
+  <div class="card aud">
+    <span class="eyebrow">{{ 'landing.student.label' | t }}</span><h2>{{ 'landing.student.title' | t }}</h2>
+    <ul class="checks">
+      <li><svg lucideIcon="kanban" [size]="18"></svg>{{ 'landing.student.check1' | t }}</li>
+      <li><svg lucideIcon="calendar-days" [size]="18"></svg>{{ 'landing.student.check2' | t }}</li>
+      <li><svg lucideIcon="sparkles" [size]="18"></svg>{{ 'landing.student.check3' | t }}</li>
+      <li><svg lucideIcon="bookmark" [size]="18"></svg>{{ 'landing.student.check4' | t }}</li>
+    </ul>
+    <a class="btn primary" routerLink="/register" [queryParams]="{ as: 'student' }">{{ 'landing.student.cta' | t }}</a>
+  </div>
+  <div class="card aud dark">
+    <span class="eyebrow">{{ 'landing.company.label' | t }}</span><h2>{{ 'landing.company.title' | t }}</h2>
+    <ul class="checks">
+      <li><svg lucideIcon="briefcase" [size]="18"></svg>{{ 'landing.company.check1' | t }}</li>
+      <li><svg lucideIcon="kanban" [size]="18"></svg>{{ 'landing.company.check2' | t }}</li>
+      <li><svg lucideIcon="chart-column" [size]="18"></svg>{{ 'landing.company.check3' | t }}</li>
+      <li><svg lucideIcon="users" [size]="18"></svg>{{ 'landing.company.check4' | t }}</li>
+    </ul>
+    <a class="btn" routerLink="/register" [queryParams]="{ as: 'recruiter' }">{{ 'landing.company.cta' | t }}</a>
+  </div>
+</section>
+
+<!-- ============================== COMPANIES ========================= -->
+@if (companies().length) {
+  <section class="container section">
+    <div class="section-head"><div><span class="eyebrow">{{ 'landing.company.on' | t }}</span><h2>{{ 'landing.company.hiring' | t }}</h2></div><a class="btn" routerLink="/companies">{{ 'landing.company.all' | t }}</a></div>
+    <div class="grid grid-4">
+      @for (c of companies(); track c.id) {
+        <a class="card hoverable company" [routerLink]="['/companies', c.slug]">
+          <sf-company-logo [name]="c.name" [color]="c.brandColor" [size]="44" />
+          <div><strong>{{ c.name }}</strong>@if (c.verified) { <svg lucideIcon="badge-check" [size]="14" class="verified"></svg> }
+            <div class="xsmall muted">{{ c.sector }}</div></div>
+          <span class="tag">{{ 'landing.company.open' | t: { count: c.openOffers } }}</span>
+        </a>
+      }
+    </div>
+  </section>
+}
+
+<!-- ============================== FAQ =============================== -->
+<section class="container section faq">
+  <div class="section-head center"><div><span class="eyebrow">{{ 'ui.03688ba6aa34' | t }}</span><h2>{{ 'landing.faq.title' | t }}</h2></div></div>
+  @for (f of faq; track f.q) {
+    <details class="card flat"><summary>{{ f.q }}<svg lucideIcon="plus" [size]="16"></svg></summary><p class="muted small">{{ f.a }}</p></details>
+  }
+</section>
+
+<section class="container section">
+  <div class="cta">
+    <h2>{{ 'landing.cta.title' | t }}</h2>
+    <p>{{ 'landing.cta.text' | t }}</p>
+    <div class="row" style="justify-content:center"><a class="btn lg" routerLink="/register">{{ 'landing.cta.create' | t }}</a><a class="btn lg ghost light" routerLink="/internships">{{ 'landing.cta.browse' | t }}</a></div>
+  </div>
+</section>
+

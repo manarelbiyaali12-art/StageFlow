@@ -1,0 +1,50 @@
+<div class="page wide">
+  <div class="page-head">
+    <div><a class="small muted" routerLink="/recruiter/offers">{{ 'ui.e0b384462a05' | t }}</a><h1>{{ title() || 'Pipeline' }}</h1>
+      <p>{{ cards().length }} {{ 'ui.19bf99edba70' | t }}</p>
+          <p class="xsmall muted">{{ 'pipeline.keyboardHint' | t }}</p></div>
+    <div class="row filters">
+      <div class="input-icon"><svg lucideIcon="search"></svg><input class="input" [placeholder]="'ui.4968f31a6efa' | t" [ngModel]="q()" (ngModelChange)="q.set($event)" [attr.aria-label]="'ui.4968f31a6efa' | t" /></div>
+      <select class="select" [ngModel]="sort()" (ngModelChange)="sort.set($event)" [attr.aria-label]="'ui.adc4e96a478b' | t">
+        <option value="recent">{{ 'ui.f5ec7772ca9b' | t }}</option><option value="score">{{ 'ui.1d81000a736c' | t }}</option><option value="name">{{ 'ui.5d3eb2787034' | t }}</option></select>
+    </div>
+  </div>
+  @if (loading()) { <div class="board">@for (i of columns; track i) { <div class="col"><sf-skeleton [lines]="4" [height]="60" /></div> }</div> }
+  @else {
+    <div class="board" cdkDropListGroup>
+      @for (col of columns; track col) {
+        <section class="col" [attr.data-tone]="meta[col].tone" cdkDropList [cdkDropListData]="col" (cdkDropListDropped)="drop($event)"
+                 [cdkDropListEnterPredicate]="canEnter" [id]="'col-' + col" [attr.aria-label]="meta[col].label">
+          <header><svg [lucideIcon]="meta[col].icon" [size]="14"></svg>{{ meta[col].label }}<span class="count tnum">{{ grouped().get(col)?.length ?? 0 }}</span></header>
+          @for (c of grouped().get(col) ?? []; track c.id) {
+            <article class="kcard" cdkDrag [cdkDragData]="c" (click)="open(c)" (keydown.enter)="open(c)" tabindex="0" [class.flash]="flash() === c.id"
+                     [attr.aria-label]="c.candidateName + ', ' + meta[c.status].label">
+              <div class="row nowrap" style="--gap:10px"><sf-avatar [name]="c.candidateName" [size]="32" />
+                <div class="grow"><strong class="small identity">{{ c.candidateName }}</strong><div class="xsmall muted identity">{{ c.university || c.headline }}</div></div>
+                @if (c.matchScore !== null && c.matchScore !== undefined) { <span class="score tnum" [class.high]="c.matchScore >= 75" [title]="'ui.8a0803d5df76' | t">{{ c.matchScore }}</span> }</div>
+              <div class="skills">@for (s of c.topSkills.slice(0, 3); track s) { <span class="tag">{{ s }}</span> }</div>
+              <div class="xsmall muted row actions"><span>{{ c.submittedAt | timeAgo }}</span>
+                @if (c.allowedTargets.length) {
+                  <button type="button" class="move-btn" [cdkMenuTriggerFor]="moveMenu" [cdkMenuTriggerData]="{ card: c }"
+                          (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()"
+                          [attr.aria-label]="'pipeline.moveToLabel' | t: { name: c.candidateName }">
+                    {{ 'pipeline.moveTo' | t }}<svg lucideIcon="chevron-down" [size]="13" aria-hidden="true"></svg></button>
+                }
+                <svg lucideIcon="grip-vertical" [size]="14" aria-hidden="true"></svg></div>
+              <div class="kcard placeholder" *cdkDragPlaceholder></div>
+            </article>
+          } @empty { <p class="empty xsmall muted">{{ 'ui.7c67e6fb70f3' | t }}</p> }
+        </section>
+      }
+    </div>
+    @if (withdrawn().length) { <p class="xsmall muted" style="margin-top:10px">{{ withdrawn().length }} {{ 'ui.a33f3db7856b' | t }}</p> }
+  }
+</div>
+<ng-template #moveMenu let-card="card">
+  <div class="move-menu" cdkMenu>
+    @for (t of targetsOf(card); track t.status) {
+      <button cdkMenuItem type="button" (cdkMenuItemTriggered)="moveCard(card, t.status)">
+        <svg [lucideIcon]="t.icon" [size]="14" aria-hidden="true"></svg>{{ t.label }}</button>
+    }
+  </div>
+</ng-template>

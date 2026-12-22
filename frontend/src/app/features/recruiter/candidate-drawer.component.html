@@ -1,0 +1,60 @@
+<div class="drawer" role="dialog" [attr.aria-label]="'ui.d769ded7e87a' | t">
+  @if (d(); as d) {
+    <header>
+      <sf-avatar [name]="d.candidate.fullName" [size]="48" />
+      <div class="grow"><h3>{{ d.candidate.fullName }}</h3><p class="small muted">{{ d.candidate.headline }}</p>
+        <div class="row" style="--gap:6px; margin-top:6px"><sf-status [status]="d.card.status" /><span class="xsmall muted">{{ 'ui.c0b885fe691b' | t }} {{ d.card.submittedAt | timeAgo }} · {{ d.offerTitle }}</span></div></div>
+      <button class="btn icon sm ghost" type="button" (click)="close()" [attr.aria-label]="'common.close' | t"><svg lucideIcon="x" [size]="16"></svg></button>
+    </header>
+    <div class="actions row">
+      @for (t of d.card.allowedTargets; track t) {
+        @if (t === 'INTERVIEW_SCHEDULED') { <button class="btn sm primary" type="button" (click)="schedule()"><svg lucideIcon="calendar-plus"></svg>{{ 'ui.bb0f51e72a3d' | t }}</button> }
+        @else { <button class="btn sm" [class.danger]="t === 'REJECTED'" [class.accent]="t === 'ACCEPTED'" type="button" (click)="move(t)"><svg [lucideIcon]="meta[t].icon"></svg>{{ verb[t] }}</button> }
+      }
+      @if (d.card.status === 'INTERVIEW_SCHEDULED') { <button class="btn sm" type="button" (click)="schedule()"><svg lucideIcon="calendar-plus"></svg>{{ 'ui.a09f5d0b7e35' | t }}</button> }
+      <div class="grow"></div>
+      @if (d.resumeFilename) { <button class="btn sm" type="button" (click)="resume()"><svg lucideIcon="file-down"></svg>{{ 'ui.b3bd0b5a7049' | t }}</button> }
+      <button class="btn sm" type="button" (click)="message()"><svg lucideIcon="message-circle"></svg>{{ 'ui.68f4145fee7d' | t }}</button>
+    </div>
+    <div class="tabs segmented" role="tablist">
+      @for (t of tabs; track t) { <button type="button" role="tab" [class.active]="tab() === t" [attr.aria-selected]="tab() === t" (click)="tab.set(t)">{{ t | sfText }}</button> }
+    </div>
+    <div class="content">
+      @switch (tab()) {
+        @case ('Profile') {
+          <div class="stack">
+            <dl class="facts">
+              <div><dt>{{ 'ui.aaf87fe57ae6' | t }}</dt><dd>{{ d.candidate.degree ?? '—' }}<br /><span class="muted">{{ d.candidate.university }}</span></dd></div>
+              <div><dt>{{ 'ui.7c7f5d049fad' | t }}</dt><dd>{{ d.candidate.studyLevel ? level[d.candidate.studyLevel] : '—' }}</dd></div>
+              <div><dt>{{ 'genesis.twin.domain' | t }}</dt><dd>{{ d.candidate.domain ?? '—' }}</dd></div>
+              <div><dt>{{ 'ui.4271627f4f0b' | t }}</dt><dd>{{ d.candidate.city ?? '—' }}</dd></div>
+              <div><dt>{{ 'genesis.twin.available' | t }}</dt><dd>{{ (d.candidate.availableFrom | date: 'mediumDate' : undefined : displayLanguage()) ?? '—' }}</dd></div>
+              <div><dt>{{ 'genesis.twin.languages' | t }}</dt><dd>{{ d.candidate.languages ?? '—' }}</dd></div>
+              <div><dt>{{ 'common.email' | t }}</dt><dd><a [href]="'mailto:' + d.candidate.email">{{ d.candidate.email }}</a></dd></div>
+              <div><dt>{{ 'ui.014bcd654c60' | t }}</dt><dd class="row" style="--gap:8px">
+                @if (d.candidate.linkedinUrl) { <a [href]="d.candidate.linkedinUrl" target="_blank" rel="noopener noreferrer">LinkedIn</a> }
+                @if (d.candidate.githubUrl) { <a [href]="d.candidate.githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a> }
+                @if (d.candidate.portfolioUrl) { <a [href]="d.candidate.portfolioUrl" target="_blank" rel="noopener noreferrer">{{ 'ui.036b18f02ab5' | t }}</a> }</dd></div>
+            </dl>
+            @if (d.candidate.bio) { <p class="small pre-line">{{ d.candidate.bio }}</p> }
+            <div><span class="label">{{ 'match.crit.skills' | t }}</span><div class="row" style="--gap:6px; margin-top:6px">
+              @for (s of d.candidate.skills; track s.skillId) { <span class="tag">{{ s.name }} · {{ skillLevel[s.level] }}</span> }</div></div>
+            <div><span class="label">{{ 'ui.80c40a5c8be5' | t }}</span><p class="letter small pre-line">{{ d.coverLetter || 'No cover letter.' }}</p></div>
+          </div>
+        }
+        @case ('Match') { <sf-match-panel [match]="d.liveMatch" />
+          <p class="xsmall muted" style="margin-top:12px">{{ 'ui.fb71b07ae937' | t }} {{ d.card.matchScore ?? '—' }}{{ 'ui.3cd4e26fe0d0' | t }}</p> }
+        @case ('Timeline') { <sf-timeline [history]="d.history" [interviews]="d.interviews" /> }
+        @case ('Notes') {
+          <form class="stack" (ngSubmit)="addNote()" style="--gap:8px">
+            <label class="label" for="note">{{ 'ui.d80fef4649e2' | t }}</label>
+            <textarea id="note" class="textarea" rows="3" [(ngModel)]="note" name="note" maxlength="3000"></textarea>
+            <button class="btn sm primary" type="submit" [disabled]="!note.trim()" style="align-self:flex-end">{{ 'ui.757092db3c4b' | t }}</button>
+          </form>
+          <ul class="notes">@for (n of d.notes; track n.id) { <li><div class="row between xsmall muted"><strong>{{ n.author }}</strong><span>{{ n.createdAt | timeAgo }}</span></div><p class="small pre-line">{{ n.body }}</p></li> }</ul>
+        }
+      }
+    </div>
+  } @else { <div style="padding:24px"><sf-skeleton [lines]="10" /></div> }
+</div>
+

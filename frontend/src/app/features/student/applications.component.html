@@ -1,0 +1,70 @@
+<div class="page">
+  <div class="page-head">
+    <div><h1>{{ 'page.applications.title' | t }}</h1><p>{{ apps().length }} {{ 'ui.a9127c85c25b' | t }} {{ active() }} {{ 'ui.d6e91b2a4cb1' | t }}</p></div>
+    <div class="segmented" role="tablist" [attr.aria-label]="'ui.69bd4ef9fbd0' | t">
+      @for (v of views; track v.key) {
+        <button type="button" role="tab" [attr.aria-selected]="view() === v.key" [class.active]="view() === v.key" (click)="setView(v.key)"><svg [lucideIcon]="v.icon"></svg>{{ v.label }}</button>
+      }
+    </div>
+  </div>
+  <div class="row filters">
+    <div class="input-icon" style="width:min(300px,100%)"><svg lucideIcon="search"></svg><input class="input" [placeholder]="'ui.78fb26b914da' | t" [ngModel]="q()" (ngModelChange)="q.set($event)" [attr.aria-label]="'ui.d7decf1aa22b' | t" /></div>
+    <div class="row" style="--gap:6px">
+      <button class="chip" [class.active]="!status()" type="button" (click)="status.set(null)">{{ 'ui.6a72085653e4' | t }}</button>
+      @for (s of columns; track s) { @if (count(s)) { <button class="chip" type="button" [class.active]="status() === s" (click)="status.set(s)">{{ meta[s].label }} · {{ count(s) }}</button> } }
+    </div>
+  </div>
+
+  @if (loading()) { <div class="card"><sf-skeleton [lines]="6" [height]="22" /></div> }
+  @else if (!apps().length) {
+    <sf-empty icon="send" [title]="'ui.14948f58785b' | t" [text]="'ui.de269f29d294' | t"><a class="btn primary" routerLink="/student/explore">{{ 'page.explore.title' | t }}</a></sf-empty>
+  } @else {
+    @switch (view()) {
+      @case ('list') {
+        <div class="stack" style="--gap:10px">
+          @for (a of filtered(); track a.id) {
+            <a class="card hoverable row-item" [routerLink]="[a.id]">
+              <sf-company-logo [name]="a.company.name" [color]="a.company.brandColor" [size]="42" />
+              <div class="grow"><strong>{{ a.offerTitle }}</strong><div class="small muted">{{ a.company.name }} · {{ a.city }}</div></div>
+              <div class="meta xsmall muted"><span>{{ 'ui.35f49dcfbfb2' | t }} {{ a.submittedAt | date: 'd MMM' : undefined : displayLanguage() }}</span><span>{{ 'ui.f2f8570ddd7b' | t }} {{ a.updatedAt | timeAgo }}</span></div>
+              @if (a.matchScore !== undefined && a.matchScore !== null) { <span class="tag tnum" [title]="'ui.a2ac0f39500f' | t">{{ a.matchScore }}%</span> }
+              <sf-status [status]="a.status" />
+              <svg lucideIcon="chevron-right" [size]="16" class="muted"></svg>
+            </a>
+          }
+        </div>
+      }
+      @case ('table') {
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>{{ 'ui.3898b9aa0620' | t }}</th><th>{{ 'ui.7a1994999d18' | t }}</th><th>{{ 'status.SUBMITTED' | t }}</th><th>{{ 'ui.cf1b91677c42' | t }}</th><th>{{ 'ui.0335207f5e84' | t }}</th><th>{{ 'ui.bae7d5be7082' | t }}</th></tr></thead>
+          <tbody>@for (a of filtered(); track a.id) {
+            <tr><td><a [routerLink]="[a.id]"><strong>{{ a.offerTitle }}</strong></a></td><td>{{ a.company.name }}</td>
+              <td class="tnum">{{ a.submittedAt | date: 'mediumDate' : undefined : displayLanguage() }}</td><td>{{ a.updatedAt | timeAgo }}</td><td class="tnum">{{ a.matchScore ?? '—' }}</td><td><sf-status [status]="a.status" /></td></tr>
+          }</tbody></table></div>
+      }
+      @case ('kanban') {
+        <div class="kanban" [attr.aria-label]="'ui.dedc0904e84b' | t">
+          @for (col of columns; track col) {
+            <section class="col" [attr.data-tone]="meta[col].tone">
+              <header><svg [lucideIcon]="meta[col].icon" [size]="14"></svg>{{ meta[col].label }}<span class="tnum">{{ byStatus().get(col)?.length ?? 0 }}</span></header>
+              @for (a of byStatus().get(col) ?? []; track a.id) {
+                <a class="kcard" [routerLink]="[a.id]"><strong class="small">{{ a.offerTitle }}</strong><span class="xsmall muted">{{ a.company.name }}</span><span class="xsmall muted">{{ a.updatedAt | timeAgo }}</span></a>
+              }
+            </section>
+          }
+        </div>
+        <p class="xsmall muted" style="margin-top:8px">{{ 'ui.3e3bcee09b20' | t }}</p>
+      }
+      @case ('timeline') {
+        <ol class="tl">
+          @for (a of byDate(); track a.id) {
+            <li><time class="xsmall muted tnum">{{ a.submittedAt | date: 'd MMM' : undefined : displayLanguage() }}</time><span class="node" [attr.data-tone]="meta[a.status].tone"></span>
+              <a class="card hoverable" [routerLink]="[a.id]"><div class="row between"><strong class="small">{{ a.offerTitle }}</strong><sf-status [status]="a.status" /></div>
+                <span class="xsmall muted">{{ a.company.name }} {{ 'ui.8f80a34d590b' | t }} {{ a.updatedAt | timeAgo }}</span></a></li>
+          }
+        </ol>
+      }
+    }
+  }
+</div>
+

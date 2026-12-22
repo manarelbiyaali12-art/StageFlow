@@ -1,0 +1,27 @@
+/** Genesis vocabulary only. Do not register as a complete locale until all keys are translated. */
+import type { TranslationKey } from './en';
+export const esGenesisDraft = {
+ 'genesis.scenario.title':'Explora un escenario de competencias',
+ 'genesis.scenario.limit':'Simulación de cobertura de competencias obligatorias; tu perfil no cambia. No es una puntuación de Smart Match ni una predicción de contratación.',
+ 'genesis.scenario.scope':'Se han cargado {count} de {total} ofertas públicas; las ofertas sin competencias obligatorias quedan excluidas del cálculo.',
+ 'genesis.scenario.new':'{count} ofertas adicionales tendrían cubiertas todas las competencias obligatorias declaradas.',
+ 'genesis.universe.title':'Gemelo digital profesional · Universo de competencias',
+ 'genesis.universe.limit':'Competencias declaradas y vínculos explícitos con las ofertas públicas cargadas. No son cualificaciones verificadas ni predicciones de contratación.',
+ 'genesis.universe.declared':'Competencia declarada',
+ 'genesis.universe.notDeclared':'No declarada',
+ 'genesis.universe.nodes':'Nodos de competencias',
+ 'genesis.universe.search':'Buscar competencias',
+ 'genesis.universe.required':'Obligatoria',
+ 'genesis.universe.optional':'Opcional',
+ 'genesis.universe.select':'Selecciona una competencia para explorar sus vínculos.',
+ 'genesis.twin.facts':'Perfil profesional declarado',
+ 'genesis.twin.note':'Información declarada en tu perfil; no se verifican las cualificaciones.',
+ 'genesis.twin.headline':'Título profesional',
+ 'genesis.twin.university':'Universidad',
+ 'genesis.twin.degree':'Titulación',
+ 'genesis.twin.domain':'Área',
+ 'genesis.twin.available':'Disponible desde',
+ 'genesis.twin.cities':'Ciudades preferidas',
+ 'genesis.twin.languages':'Idiomas',
+ 'genesis.twin.resumes':'Currículos subidos',
+} satisfies Partial<Record<TranslationKey,string>>;

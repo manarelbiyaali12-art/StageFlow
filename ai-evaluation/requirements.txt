@@ -1,0 +1,5 @@
+numpy>=1.26,<3
+scikit-learn>=1.5,<2
+# Optional neural experiment (install separately, using a verified local model checkpoint):
+# sentence-transformers>=3,<6
+# joblib is a scikit-learn dependency used for research-only artifacts.

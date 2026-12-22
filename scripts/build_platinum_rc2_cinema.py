@@ -1,0 +1,7 @@
+from build_cinema import build,O
+import json
+fr=[(1,'StageFlow 4.0 Platinum','StageFlow centralise la recherche de stage et le recrutement. Cette présentation utilise des captures archivées de démonstration.'),(17,'Matching explicable','Le moteur de recommandation aide à comparer compétences et exigences. Le score reste un conseil. Les décisions de recrutement appartiennent aux personnes.'),(5,'Suivre chaque candidature','Le tableau Kanban et les entretiens permettent de suivre le parcours de candidature.'),(11,'Une architecture modulaire','Angular, Spring Boot, MySQL et un service Python privé. Les vérifications isolées réussissent. La validation intégrée reste à terminer.')]
+en=[(15,'Your talent. Your future.','StageFlow brings internship discovery and recruitment into one workspace. Archived demonstration screens are used here.'),(3,'Career intelligence','Explore recommendations and identify skill gaps. The match score is advisory, never a hiring decision.'),(5,'Follow your applications','Track applications, interviews and communication in one workspace.'),(9,'Engineering candidate','Platinum release candidate. Local component checks passed. Full stack acceptance and independent model evaluation remain open.')]
+if __name__=='__main__':
+ r=[build(('07_Platinum_RC2_Trailer_FR','fr+f3',fr,(1280,720),8)),build(('08_Platinum_RC2_LinkedIn_EN','en-gb+f3',en,(720,1280),8))]
+ (O/'validation/platinum_rc2/video_metadata.json').write_text(json.dumps(r,indent=2))

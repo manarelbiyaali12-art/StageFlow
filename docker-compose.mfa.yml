@@ -1,0 +1,13 @@
+# Overlay for authorized development/staging or production; provision secrets before use.
+services:
+  backend:
+    environment:
+      MFA_REQUIRE_ADMIN: "true"
+      MFA_SECRETS_FILE: /run/secrets/stageflow-mfa
+    volumes:
+      - type: bind
+        source: ${MFA_HOST_FILE:?Set path to private MFA file readable by UID 10001}
+        target: /run/secrets/stageflow-mfa
+        read_only: true
+        bind:
+          create_host_path: false

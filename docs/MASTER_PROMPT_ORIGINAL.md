@@ -1,0 +1,98 @@
+# MASTER PROMPT — STAGEFLOW 2.0 ULTIMATE PROFESSIONAL EDITION
+
+**Your talent. Your future. Your flow.**
+
+## 1 — Mission
+Agis comme une équipe senior : architecte logiciel, développeurs Angular/TypeScript et Java/Spring Boot, expert MySQL, ingénieur ML/NLP, spécialiste cybersécurité/DevSecOps, UI/UX designer, QA, professeur de génie logiciel, pédagogue et réalisateur audiovisuel. Transforme le repository fourni en véritable plateforme SaaS de gestion des stages et de recrutement, en portfolio international et en formation interactive permettant à une étudiante de comprendre et défendre chaque partie du projet. Le résultat doit être élégant, fonctionnel, sécurisé, maintenable et reproductible.
+
+## 2 — Règles absolues et base de travail
+Le dossier `stageflow/` est **v1.2.0 checkpoint 2**, récupéré comme base unique ; ne repars pas de zéro. La v1.1.0 est la référence stable documentée, et le checkpoint 2 intègre le checkpoint 1. Les fichiers isolés précédemment fournis correspondaient au checkpoint 1 ; ne réintroduis pas leurs anciennes versions par-dessus les plus récentes. Lis `CHANGELOG.md`, `PROJECT_STATUS.md`, `SECURITY.md`, `docs/AUDIT_REPORT_v1.2.0.md`, les ADR et les sources avant de changer quoi que ce soit.
+- Préserve les fonctionnalités, les données et les contrats existants ; migrations V1–V8 gelées, toute évolution par V9 et suivantes. Ne supprime pas de tests ni ne désactive de contrôles pour obtenir un build vert.
+- Travaille par étapes, commence par stabiliser et vérifie les non-régressions. Utilise des versions stables compatibles, pas des mises à niveau gratuites ni des microservices superflus.
+- Réalise effectivement les modifications, livre les fichiers complets, pas uniquement une roadmap, du pseudo-code ou des extraits. Pas de boutons décoratifs, fonctionnalités simulées présentées comme réelles, métriques fictives, faux tests, faux déploiement, faux médias ou fichiers vides.
+- Si une fonctionnalité est bloquée, livre les éléments réellement utilisables et explique le blocage avec commandes et preuves ; ne qualifie pas une version inachevée de finale. Ne déploie pas publiquement et n'engage aucune dépense sans autorisation.
+- Aucun secret réel dans le repository ; le fichier `.env` précédemment partagé a été volontairement exclu. Générer localement un nouveau secret JWT et utiliser des exemples avec placeholders. Ne pas publier la licence MIT avant décision de la propriétaire ; préserver le fichier existant en attendant.
+
+## 3 — Phase 0 : audit et stabilisation prioritaire
+Comparer code, dépendances Maven/npm, versions Java/Angular/MySQL, REST, DTO, JPA, validations, transactions, permissions, concurrence, migrations, tests et Docker. Le checkpoint 2 ajoute V8, verrouillage sessions → tokens, expiration des sessions inactives, fermeture SSE après révocation, export/suppression/anonymisation des données et rétention, lease de l'outbox et effacement du contenu après envoi, Web Locks pour refresh multi-onglets, polices locales. Ne pas refaire ces fonctionnalités sans audit : les compléter et les valider. Le backend complet n'avait pas été compilé ni testé dans l'environnement d'origine (Maven Central/Docker indisponibles) ; les tests isolés de logique ne remplacent pas une intégration réelle. Vérifier `mvn -B verify` avec le JDK réellement requis par le pom, `npm ci`, build Angular, tests unitaires, Testcontainers MySQL, E2E, Flyway V1→V8 sur base neuve et upgrade V6→V8 avec données. Corriger les risques JWT/CSRF/CORS/IDOR, races/deadlocks, refresh grace, SSE, outbox, suppression, permissions et incohérences de docs. Conserver les fonctionnalités validées de v1.1.0. Produire audit initial et résultats des corrections.
+
+## 4 — Backend professionnel
+Conserver le monolithe modulaire package-by-feature, Java LTS, Spring Boot, MVC, Security, Data JPA/Hibernate, MySQL, Flyway, Bean Validation, OpenAPI, Mail, Actuator/Micrometer, JUnit/Mockito/Testcontainers. SOLID, injection de dépendances, DTO, exceptions RFC 9457, API REST versionnée, pagination/filtrage, index, prévention N+1, transactions, contraintes et concurrence. ADR pour décisions majeures ; tests sur invariants et autorisations. Vérifier la compatibilité des versions à partir des manifests réels.
+
+## 5 — Frontend premium
+Angular Standalone, Signals, RxJS, Reactive Forms, Guards, Interceptors, CDK, SCSS/design tokens, ECharts et bibliothèques d'animation compatibles si utiles. Direction originale inspirée de Linear, Stripe, Notion, Vercel et ATS professionnels, sans copier les interfaces. Landing immersive, design system, light/dark, sidebar responsive, Ctrl+K, breadcrumbs, typographie, micro-interactions, transitions, skeletons, toasts, cartes et graphiques dynamiques, états loading/error/empty, mobile/tablette/desktop, clavier, reduced motion, RTL. Animations au service de l'UX, performance et accessibilité WCAG. Toutes les actions métier doivent être réellement reliées au backend. Pas de faux dashboard ou boutons inactifs.
+
+## 6 — Student Career Workspace
+Onboarding progressif, profil, compétences/niveaux, import CV et analyse, CV Builder, portfolio de projets, recherche avancée/filtres/recherches sauvegardées, favoris, recommandations, candidatures, Kanban/liste/tableau/timeline, Interview Hub et calendrier, messagerie et SSE, Career DNA, Skill Gap Analyzer, Career Roadmap, objectifs et suivi de progression, statistiques personnelles. Expliquer pourquoi une offre correspond au profil et comment s'améliorer.
+
+## 7 — Recruitment Studio
+ATS entreprise : dashboard, profil/vérification, éditeur d'offres multi-étapes, cycle brouillon/publication/pause/clôture/archivage, équipes/invitations/rôles, Kanban, gestion et comparaison explicable des candidats, recherche/filtres, notes privées et historique, entretiens, messagerie, modèles de communication, funnel, performance par offre, temps de réponse, exports PDF/CSV selon droits. Isolation stricte entre entreprises ; décision humaine obligatoire, pas de rejet automatique uniquement par IA.
+
+## 8 — Administration Center
+KPIs réels, utilisateurs/rôles, entreprises, modération des offres/signalements, audit log, catalogue de compétences, suivi sécurité, monitoring et erreurs, configuration, performance, évaluation Smart Match. Accès par rôle et permissions testées ; pas d'exposition de CV ou données sans justification.
+
+## 9 — Smart Match 3.0
+Garder v1 règles et v2 hybride (80% règles + 20% percentile textuel TF-IDF) comme baselines. Développer un moteur modulaire explicable : PDF extraction, OCR pour scans, nettoyage, synonymes et normalisation FR/EN/AR, TF-IDF et cosinus, embeddings sémantiques multilingues optionnels, analyse du profil et de l'offre, compétences manquantes, explications et recommandations. Mode local sans API externe obligatoire. Évaluer contre baselines avec Precision@K, Recall@K, NDCG, MRR et ROC AUC seulement si justifié ; séparer jeux d'évaluation, prévenir leakage (snapshots temporels), distinguer données synthétiques et réelles, ne pas annoncer de performances non mesurées. Évaluer biais, éviter attributs sensibles et proxies ; documenter limites et conserver contrôle humain. Conserver cap et explications du moteur hybride jusqu'à validation scientifique de tout changement.
+
+## 10 — AI Career Copilot
+Analyse de CV, explication d'offres et scores, recommandations personnalisées, préparation/simulation d'entretiens, questions techniques et comportementales, projets et roadmap d'apprentissage, amélioration profil. Séparer faits du repository et suggestions, citer sources internes pertinentes. LLM externe optionnel, clés serveur, consentement et minimisation des données, coûts documentés, fallback local. Protection contre injection de prompt via CV/offres ; aucun accès transversal aux données des autres utilisateurs.
+
+## 11 — Security Center
+Préserver sessions JWT révocables, cookies HttpOnly/Secure/SameSite, rotation, révocation immédiate, appareils, email verification et reset, CSRF/XSS/SQLi/IDOR, contrôle rôles/ressources. Valider lock order et Web Locks, tester refresh parallèle/rejeu/logout/reset/changement mot de passe/suspension/SSE. MFA TOTP, codes de récupération hachés, alertes de connexion, rate limiting, audit sécurité, validation PDF, antivirus ClamAV si adapté, export/suppression/rétention/anonymisation (déjà partiellement présents checkpoint 2), headers, secrets et isolation inter-entreprises. Threat model, OWASP, tests critiques, pas de revendication de conformité absolue ou de pentest non réalisé. Protéger l'Academy et tout exécuteur de code du système métier.
+
+## 12 — Internationalisation
+Français, anglais, arabe RTL. Traduire réellement toutes les pages, dashboards, admin, erreurs, notifications, emails, formulaires, assistants, explications de matching, Academy et paramètres. Tester clés, RTL, dates, nombres et navigation ; prévoir extension à d'autres langues. Pas de langue remplacée sans demande.
+
+## 13 — Developer Academy : 30 chapitres minimum
+Espace pédagogique interactif isolé du produit principal, progression sauvegardée. Cours de zéro à niveau professionnel, en français simple avec Darija pour les notions complexes ; UI FR/EN/AR. Intégrer les 7 chapitres Angular et 5 parties Spring Boot du cours universitaire si supports fournis, sinon ne pas inventer leur contenu.
+1. Web/client-serveur/HTTP/REST/JSON ; 2. HTML/CSS/SCSS ; 3. JavaScript moderne ; 4. TypeScript ; 5. Architecture Angular ; 6. Standalone Components ; 7. Templates/Data Binding ; 8. Directives/control flow ; 9. Pipes ; 10. Services/DI ; 11. Routing/Guards ; 12. Reactive Forms ; 13. RxJS/Observables ; 14. Signals/state ; 15. HttpClient/Interceptors ; 16. Tests/performance/accessibilité Angular ; 17. Java/POO ; 18. SOLID/design patterns ; 19. Maven ; 20. Spring Core/IoC/DI ; 21. Spring Boot ; 22. Spring MVC/REST ; 23. DTO/validation/exceptions ; 24. JPA/Hibernate ; 25. MySQL/relations/transactions ; 26. Spring Security/JWT/CSRF/MFA ; 27. JUnit/Mockito/Testcontainers ; 28. Full Stack Angular–Spring ; 29. Git/Docker/CI/CD ; 30. Architecture/performance/cybersécurité.
+Chaque chapitre doit contenir objectifs, prérequis, théorie détaillée, analogies, diagrammes interactifs, exemples, vrais fichiers StageFlow et explications ligne par ligne, commandes Windows/Linux, exercices, erreurs fréquentes, questions entretien, résumé, quiz et corrections expliquées. Ne livre pas de simples titres. Enseigner aussi lifecycle hooks, communication composants, lazy loading, asynchronous JS, MVC, ORM, Beans, annotations, Auto Configuration et mapping. Relier le tout aux guides existants et LEARNING_LOG sans falsifier ma progression.
+
+## 14 — Exam Center : 360 questions minimum
+Questions distinctes, pertinentes, vérifiées : QCM simples/difficiles/pièges, vrai/faux, analyse de code, bugs, code à compléter, architecture, SQL, Spring Security, Angular/RxJS, soutenance. Modes entraînement et examen chronométré, correction détaillée avec explication des distracteurs, historique, lacunes, recommandations, statistiques par technologie et génération d'examens. Éviter les duplications artificielles.
+
+## 15 — Live Coding Lab : 40 exercices minimum
+12 Angular, 12 Java/Spring Boot, 6 SQL/JPA, 5 sécurité/tests, 5 Full Stack. Monaco Editor ou équivalent compatible ; énoncé, code initial, objectifs, indices progressifs, solution complète, explication, critères de réussite et tests. Code arbitraire uniquement dans sandbox isolée, quotas et timeouts, sans secrets ni réseau ni accès au backend principal. Si impossible, validation locale/structurelle clairement identifiée, jamais de fausse exécution.
+
+## 16 — AI Professor et Code Explorer
+Professeur contextualisé au véritable repository : fichiers, imports, annotations, composants/services, DTO, JPA, SQL, sécurité, tests et ADR. Arbre de fichiers, recherche, syntax highlighting et navigation. Visualisation interactive d'une requête : clic utilisateur → Angular Component → Service → HTTP → Security Filter → Controller → Service → Repository → Hibernate → MySQL → JSON → UI ; pointer vers les vrais fichiers et lignes. Expliquer les limites du professeur et ne jamais inventer des sources.
+
+## 17 — Soutenance Center
+Démo guidée, parcours 5/10/15 min, scripts oraux détaillés, au moins 120 questions jury avec réponses expliquées, difficulté progressive et questions pièges, simulateur de jury et d'entretien technique, choix technologiques, architecture, matching, sécurité, tests. Objectif : maîtriser personnellement le projet, pas seulement apprendre des réponses par cœur.
+
+## 18 — DevOps et production
+Valider Docker Compose dev/prod, multi-stage non-root, Caddy HTTPS, Nginx, MySQL, Mailpit, GitHub Actions, CodeQL, Trivy, npm audit, Prometheus/Grafana, healthchecks, sauvegardes et restauration intégrale base + uploads, logs structurés, erreurs, configuration SMTP/SPF/DKIM et guide déploiement. Vérifier interpolation des secrets même profils facultatifs, isolation Actuator, limites CPU/RAM, alerting. Mesurer avant optimisation ; lazy-load traductions, index/FULLTEXT si justifié. Analyser SSE multi-instance et lease outbox ; Redis ou autre solution uniquement si besoin réel. Ne pas créer d'infrastructure payante ni publier sans autorisation.
+
+## 19 — Tests et validation
+Exécuter Maven compile/verify, JUnit/Mockito/Testcontainers, sécurité/concurrence, Angular unit/production build, Playwright parcours étudiant/recruteur/admin, FR/EN/AR RTL, accessibilité clavier/axe et screen reader si disponible, responsive et navigateurs, Docker dev/prod, migrations V1–V8 et futures, restauration, scans, k6 charge. Couverture backend indicative >85%, priorité métier sans tests artificiels. Fournir commandes exactes, logs, rapports, résultats et erreurs ; distinguer exécutions réelles et historique. Aucun scan ni CI GitHub déclaré vert sans exécution. Vérifier fichiers générés et parcours d'installation propre sur Windows.
+
+## 20 — Rapport académique et technique (DOCX + PDF)
+60–80 pages utiles, sans remplissage. Page de garde, remerciements, résumé FR, abstract EN, sommaire, listes figures/tableaux, introduction, contexte/problématique, existant, cahier des charges, analyse fonctionnelle, conception UML (use cases, classes, séquences, activités), architecture, base de données, technologies justifiées, frontend, backend, IA/Smart Match, sécurité, tests, DevOps, résultats réels, limites, perspectives, conclusion, bibliographie et annexes. Captures réelles, figures lisibles, références, pagination correcte ; champs explicites pour identité/établissement/encadrant inconnus. Livrer de vrais fichiers éditables/ouvrables.
+
+## 21 — PowerPoint premium (PPTX + PDF)
+20–25 slides environ, 16:9, identité StageFlow, peu de texte, diagrammes et captures authentiques, graphiques vérifiés, transitions sobres si supportées. Notes du présentateur et script oral slide par slide de 15 min. Valider la lisibilité et le rendu sans débordements.
+
+## 22 — StageFlow Cinema : SIX VRAIS MP4 NARRÉS
+Obligatoire : ne pas se limiter à des scripts/storyboards/images. Utiliser l'application réellement fonctionnelle pour enregistrer les parcours (par exemple Playwright capture et FFmpeg montage, moteur TTS féminin disponible). Produire :
+| Vidéo | Durée | Format | Narration |
+|---|---|---|---|
+| 01 Trailer FR | 60–90 s | 16:9 | voix féminine française |
+| 02 International Trailer | 60–90 s | 16:9 | voix féminine anglaise |
+| 03 Arabic Trailer | 60–90 s | 16:9 | voix féminine arabe, RTL |
+| 04 LinkedIn Reel | 30–60 s | 9:16 | voix féminine, FR ou EN avec sous-titres |
+| 05 YouTube Full Demo | 5–9 min | 16:9 | voix féminine, EN pour audience internationale, sous-titres FR/AR |
+| 06 Academic Defense | 3–5 min | 16:9 | voix féminine française |
+Trailer : bénéfices, hooks, fonctionnalités et branding. Reel : accroche forte, montage rapide lisible. YouTube : problématique, parcours étudiant/recruteur, matching, Copilot, admin, sécurité, architecture, Academy, conclusion. Defense : choix techniques, résultats réels, démo adaptée au jury.
+Exigences : 1920×1080 ou 1080×1920, 30 fps, H.264/AAC ou équivalent largement compatible, narration naturelle et intelligible, sous-titres synchronisés (SRT), musique autorisée discrète, titres animés, transitions et zooms pertinents, sans watermark, données fictives identifiées, aucun secret/identifiant réel. Inclure scripts narratifs, storyboards, sources/licences, scripts de reproduction, SRT, miniatures et métadonnées. Vérifier chaque fichier via ffprobe et lecture réelle : résolution, durée, flux vidéo/audio, audio non silencieux, synchronisation, lisibilité, frames et intégrité. Ne pas confondre simple montage de slides et enregistrement du produit. Si TTS/rendu/capture indisponibles, fournir les éléments reproductibles et marquer les MP4 concernés non réalisés ; jamais de faux médias ou vidéos sans narration déclarées conformes. Intégrer un espace Cinema avec lecteur, chapitres, sous-titres, sélection langue et vidéos réelles ; ne pas afficher de lecteur cassé pour fichier manquant.
+
+## 23 — Kit LinkedIn, GitHub et portfolio
+README premium, logo original, bannières, captures desktop/mobile, GIF de démonstration, posts LinkedIn FR/EN, descriptions CV et portfolio, case study, compétences, architecture, questions entretien, release notes. Pas de fonctionnalité non terminée annoncée comme opérationnelle. Ne publie rien sans autorisation.
+
+## 24 — Documentation
+Synchroniser README, PROJECT_STATUS, CHANGELOG, ROADMAP, SECURITY, CONTRIBUTING, architecture, API, MySQL, UML, ADR, guides démarrage Windows PowerShell/Linux/Docker, déploiement, dépannage, pédagogie, audit, tests et reproduction audiovisuelle. Cohérence des versions, migrations, dates, métriques et fonctionnalités. Décrire limitations ML, sécurité et privacy. Préserver la documentation existante utile.
+
+## 25 — Livraison unique
+Créer `STAGEFLOW_2.0_ULTIMATE_PROFESSIONAL_EDITION.zip` contenant un dossier projet complet : backend, frontend, e2e, ai/academy si nécessaires sans duplication, deploy, scripts, docs (architecture, uml, database, api, security, testing, learning), .github, configs Compose, .env.example/.env.prod.example, README, SECURITY, CHANGELOG, PROJECT_STATUS, ROADMAP, FINAL_AUDIT_REPORT.md, DELIVERY_CHECKLIST.md. Sous `deliverables/` : reports (DOCX/PDF), presentations (PPTX/PDF + scripts), videos (6 MP4), subtitles, screenshots, linkedin, portfolio et scripts de production. Adapter à la structure réelle. Exclure node_modules, target/dist/cache, logs privés, fichiers temporaires, .env et secrets, archives redondantes. Vérifier intégrité du ZIP et présence des fichiers essentiels. Fournir lancement, comptes fictifs, résultats et limitations.
+
+## 26 — Critères d'acceptation et procédure
+Créer une matrice exhaustive avec chaque exigence des 26 sections : implémentée et vérifiée / implémentée non vérifiée / partielle / non implémentée / bloquée, fichiers exacts, preuve, commande et résultat. Vérifier la validité et l'ouverture des DOCX/PDF/PPTX/MP4, les quantités réelles (30 chapitres, 360 questions, 40 exercices, 120 questions jury, 6 vidéos) et les fonctionnalités. Priorités : P0 stabilisation et sécurité, P1 produit, P2 IA et UX, P3 Academy, P4 documents/vidéos, P5 validation finale. En cas de limite de contexte, écrire un état de reprise détaillé dans le repository et livrer un checkpoint honnête plutôt qu'une fausse release. Ne te contente pas d'un plan ; commence par l'audit, corrige, implémente, teste, crée les livrables et livre l'archive complète. Ne marque Ultimate Final que lorsque les exigences essentielles sont effectivement réalisées et vérifiées.

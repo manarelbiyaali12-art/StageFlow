@@ -1,0 +1,18 @@
+# Automatic HTTPS for {$DOMAIN} (certificate from Let's Encrypt, renewed by Caddy).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	# Caddy forwards X-Forwarded-For / X-Forwarded-Proto; Nginx passes the scheme on to Spring
+	# (server.forward-headers-strategy=native), so Secure cookies and redirects use https.
+	# flush_interval -1: Server-Sent Events (/api/v1/stream) are streamed without buffering.
+	reverse_proxy frontend:8080 {
+		flush_interval -1
+	}
+}

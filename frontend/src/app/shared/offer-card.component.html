@@ -1,0 +1,44 @@
+<article class="card hoverable offer">
+  <div class="top">
+    <sf-company-logo [name]="offer().company.name" [color]="offer().company.brandColor" [size]="42" />
+    <div class="grow">
+      <a class="title" [routerLink]="['/internships', offer().id]"><bdi dir="auto">{{ translation.text('title', offer().title) }}</bdi></a>
+      <div class="company small">
+        {{ offer().company.name }}
+        @if (offer().company.verified) { <svg lucideIcon="badge-check" [size]="14" class="verified" [attr.aria-label]="'ui.8cf24a3a0fa3' | t"></svg> }
+      </div>
+    </div>
+    @if (score() !== undefined) {
+      <sf-score-ring [score]="score()!" [size]="44" />
+    } @else if (favoritable()) {
+      <button class="btn icon sm ghost fav" type="button" [class.on]="favorite()" (click)="toggleFavorite.emit()"
+              [attr.aria-pressed]="favorite()" [attr.aria-label]="(favorite() ? 'ui.5d4ed3e6e1f3' : 'ui.23b83ec4bfdc') | t">
+        <svg [lucideIcon]="favorite() ? 'bookmark-check' : 'bookmark'" [size]="17"></svg>
+      </button>
+    }
+  </div>
+  <p class="summary small"><bdi dir="auto">{{ (translation.text('summary', offer().summary)) | sfText }}</bdi></p>
+  @if (translation.result()?.status === 'translated' && (translation.result()?.fields?.['title'] && translation.result()?.fields?.['title'] !== offer().title || translation.result()?.fields?.['summary'] && translation.result()?.fields?.['summary'] !== offer().summary)) {
+    <div class="row xsmall muted" style="gap:8px"><span>{{ 'translation.auto' | t }}</span><button class="link-btn" type="button" (click)="translation.toggle()">{{ (translation.original() ? 'translation.show' : 'translation.original') | t }}</button></div>
+  }
+  <div class="meta xsmall">
+    <span><svg lucideIcon="map-pin" [size]="13"></svg><bdi dir="auto">{{ offer().city }}</bdi></span>
+    <span><svg lucideIcon="building" [size]="13"></svg>{{ mode() }}</span>
+    <span><svg lucideIcon="clock" [size]="13"></svg>{{ offer().durationMonths }} {{ 'ui.6adbae8c894e' | t }}</span>
+    <span><svg lucideIcon="graduation-cap" [size]="13"></svg>{{ level() }}</span>
+    @if (offer().stipendMad) { <span class="tnum"><svg lucideIcon="wallet" [size]="13"></svg>{{ offer().stipendMad | number }} {{ 'ui.d5e070604ed5' | t }}</span> }
+  </div>
+  <div class="skills">
+    <span class="tag accent">{{ type() }}</span>
+    @for (s of offer().skills.slice(0, 4); track s.skillId) {
+      <span class="tag" [class.req]="s.required">{{ s.name }}</span>
+    }
+    @if (offer().skills.length > 4) { <span class="tag">+{{ offer().skills.length - 4 }}</span> }
+  </div>
+  <div class="foot xsmall muted">
+    <span>{{ offer().publishedAt | timeAgo }}</span>
+    <span>{{ 'ui.dddbe74b7928' | t }} {{ offer().deadline | date: 'longDate':undefined:dateLocale.lang }}</span>
+  </div>
+  <ng-content />
+</article>
+

@@ -1,0 +1,162 @@
+{
+ "_note": "Extension beyond concepts-v3 (non-IT domains). Aliases are normalized (no accents, Arabic folded). Arabic aliases not yet reviewed by a native speaker.",
+ "concepts": {
+  "Financial reporting": [
+   "financial reporting",
+   "reporting financier",
+   "etats financiers",
+   "التقارير المالية"
+  ],
+  "Auditing": [
+   "auditing",
+   "audit interne",
+   "audit financier",
+   "audit comptable",
+   "التدقيق"
+  ],
+  "Budgeting": [
+   "budgeting",
+   "budget previsionnel",
+   "elaboration budgetaire",
+   "gestion budgetaire",
+   "اعداد الميزانية",
+   "الموازنة"
+  ],
+  "Taxation": [
+   "taxation",
+   "fiscalite",
+   "droit fiscal",
+   "الضرائب",
+   "الجباية"
+  ],
+  "SEO": [
+   "seo",
+   "search engine optimization",
+   "referencement naturel",
+   "تحسين محركات البحث"
+  ],
+  "Content marketing": [
+   "content marketing",
+   "marketing de contenu",
+   "التسويق بالمحتوى"
+  ],
+  "Social media": [
+   "social media",
+   "reseaux sociaux",
+   "community management",
+   "وسائل التواصل الاجتماعي"
+  ],
+  "Market research": [
+   "market research",
+   "etude de marche",
+   "etudes de marche",
+   "دراسة السوق",
+   "بحوث السوق"
+  ],
+  "Recruitment": [
+   "recruitment",
+   "recrutement",
+   "talent acquisition",
+   "التوظيف"
+  ],
+  "Payroll": [
+   "payroll",
+   "paie",
+   "gestion de la paie",
+   "كشوف الرواتب"
+  ],
+  "Sales": [
+   "sales",
+   "vente",
+   "ventes",
+   "prospection commerciale",
+   "negociation commerciale",
+   "المبيعات"
+  ],
+  "Customer service": [
+   "customer service",
+   "relation client",
+   "service client",
+   "خدمة العملاء"
+  ],
+  "Logistics": [
+   "logistics",
+   "logistique",
+   "transport logistics",
+   "اللوجستيك",
+   "الخدمات اللوجستية"
+  ],
+  "Inventory management": [
+   "inventory management",
+   "gestion des stocks",
+   "gestion de stock",
+   "ادارة المخزون"
+  ],
+  "Lean manufacturing": [
+   "lean manufacturing",
+   "lean management",
+   "amelioration continue",
+   "production allegee",
+   "التصنيع الرشيق"
+  ],
+  "Quality management": [
+   "quality management",
+   "gestion de la qualite",
+   "management de la qualite",
+   "iso 9001",
+   "ادارة الجودة"
+  ],
+  "Maintenance": [
+   "industrial maintenance",
+   "maintenance industrielle",
+   "maintenance preventive",
+   "الصيانة الصناعية"
+  ],
+  "Textile production": [
+   "textile production",
+   "production textile",
+   "confection",
+   "industrie textile",
+   "صناعة النسيج",
+   "الانتاج النسيجي"
+  ],
+  "Civil engineering": [
+   "civil engineering",
+   "genie civil",
+   "الهندسة المدنية"
+  ],
+  "AutoCAD": [
+   "autocad",
+   "auto cad"
+  ],
+  "Structural analysis": [
+   "structural analysis",
+   "calcul de structures",
+   "beton arme",
+   "التحليل الانشائي"
+  ],
+  "Surveying": [
+   "surveying",
+   "topographie",
+   "المساحة",
+   "الطبوغرافيا"
+  ],
+  "Business intelligence": [
+   "business intelligence",
+   "informatique decisionnelle",
+   "ذكاء الاعمال"
+  ],
+  "Leadership": [
+   "leadership",
+   "team management",
+   "management d equipe",
+   "قيادة الفريق"
+  ],
+  "Agile": [
+   "agile",
+   "scrum",
+   "methodes agiles",
+   "سكرام"
+  ]
+ }
+}

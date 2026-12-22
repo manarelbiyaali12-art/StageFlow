@@ -1,0 +1,18 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'nav.catalog' | t }}</h1><p>{{ 'ui.6495141d5d6f' | t }}</p></div></div>
+  <div class="grid grid-2">
+    <section class="card stack"><h3>{{ 'ui.b317f35545b3' | t }}{{ catalog.skills().length }})</h3>
+      <form class="row nowrap" (ngSubmit)="addSkill()"><input class="input" [(ngModel)]="skillName" name="s" [placeholder]="'ui.a7b4904c579c' | t" [attr.aria-label]="'ui.b6566d5b5e1d' | t" />
+        <select class="select" style="width:170px" [(ngModel)]="family" name="f" [attr.aria-label]="'ui.4efb6cb7c018' | t">@for (f of families; track f) { <option [value]="f">{{ familyLabel[f] }}</option> }</select>
+        <button class="btn primary" type="submit" [disabled]="!skillName.trim()"><svg lucideIcon="plus"></svg>{{ 'ui.61cc55aa0453' | t }}</button></form>
+      @for (f of families; track f) { @if (byFamily().get(f)?.length) {
+        <div><span class="label">{{ familyLabel[f] }}</span><div class="row" style="--gap:6px; margin-top:6px">@for (s of byFamily().get(f); track s.id) { <span class="tag">{{ s.name }}</span> }</div></div> } }
+    </section>
+    <section class="card stack"><h3>{{ 'ui.d57006ec0fb1' | t }}{{ catalog.categories().length }})</h3>
+      <form class="row nowrap" (ngSubmit)="addCategory()"><input class="input" [(ngModel)]="catName" name="c" [placeholder]="'ui.f41ff0dfae63' | t" [attr.aria-label]="'ui.ed3dc45ada47' | t" />
+        <button class="btn primary" type="submit" [disabled]="!catName.trim()"><svg lucideIcon="plus"></svg>{{ 'ui.61cc55aa0453' | t }}</button></form>
+      <div class="row" style="--gap:6px">@for (c of catalog.categories(); track c.id) { <span class="tag req">{{ c.name }}</span> }</div>
+    </section>
+  </div>
+</div>
+  

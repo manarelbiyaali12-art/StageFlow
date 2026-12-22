@@ -1,0 +1,13 @@
+.drawer { width: min(560px, 100vw); height: 100vh; background: var(--sf-surface); border-left: 1px solid var(--sf-border); box-shadow: var(--sf-shadow-2); display: flex; flex-direction: column; animation: slide 240ms var(--sf-ease); }
+@keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+header { display: flex; gap: 14px; padding: 20px 20px 12px; align-items: flex-start; }
+.actions { padding: 0 20px 12px; --gap: 6px; border-bottom: 1px solid var(--sf-border); }
+.tabs { margin: 12px 20px 0; align-self: flex-start; }
+.content { padding: 16px 20px 28px; overflow-y: auto; flex: 1; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sf-ink-3); font-weight: 600; }
+dd { margin: 2px 0 0; font-size: 0.88rem; }
+.letter { background: var(--sf-surface-2); padding: 10px 12px; border-radius: var(--sf-radius); margin-top: 6px; }
+.notes { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.notes li { background: var(--sf-warning-soft); padding: 10px 12px; border-radius: var(--sf-radius); }
+  

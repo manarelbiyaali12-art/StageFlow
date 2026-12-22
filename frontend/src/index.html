@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>StageFlow</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StageFlow connects students and companies: smart internship matching, transparent application tracking and a modern recruitment studio.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StageFlow">
+  <meta property="og:title" content="StageFlow — Your talent. Your future. Your flow.">
+  <meta property="og:description" content="Find internships, build your career profile and manage recruitment on StageFlow.">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#3A36B0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Fonts (Inter, Manrope) are self-hosted via @fontsource: no third-party request, no IP leak, no build-time network need. -->
+  <script src="theme-init.js"></script>
+  <style>
+    .sf-boot {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      justify-items: center; gap: 22px; direction: ltr;
+      background: #faf9f6; color: #0e1222; --accent: #3a36b0;
+      font: 750 30px/1.2 system-ui, sans-serif; letter-spacing: -1px;
+    }
+    [data-theme="dark"] .sf-boot { background: #0b0e1a; color: #f2f1ec; --accent: #8c88f2; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .sf-boot { background: #0b0e1a; color: #f2f1ec; --accent: #8c88f2; }
+    }
+    .sf-boot img { vertical-align: middle; margin-right: 10px; }
+    .sf-boot span { color: var(--accent); }
+    .sf-boot::after {
+      content: ""; width: 110px; height: 4px; border-radius: 4px;
+      background: linear-gradient(90deg,var(--accent),#3ccfb8,var(--accent)) 0 0 / 200% 100%;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .sf-boot::after { animation: sf-loading 1s ease-in-out infinite alternate; }
+    }
+    @keyframes sf-loading { to { background-position: 100% 0; } }
+  </style>
+  <noscript><style>.sf-boot { display: none; }</style></noscript>
+</head>
+<body>
+  <app-root>
+    <main class="sf-boot" role="status" aria-busy="true">
+      <div><img src="favicon.svg" width="44" height="44" alt="">Stage<span>Flow</span></div>
+    </main>
+  </app-root>
+  <noscript><p>Enable JavaScript to use the interactive StageFlow workspace.</p></noscript>
+</body>
+</html>

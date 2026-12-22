@@ -1,0 +1,28 @@
+<div class="stack" style="--gap:12px">
+  <div class="picker">
+    <div class="input-icon grow"><svg lucideIcon="search"></svg>
+      <input class="input" [ngModel]="q()" (ngModelChange)="q.set($event)" [placeholder]="'ui.2ae0ed89a20e' | t" [attr.aria-label]="'genesis.universe.search' | t" /></div>
+    @if (q().length) {
+      <div class="suggest card">
+        @for (s of suggestions(); track s.id) {
+          <button type="button" (click)="add(s.id, s.name)"><span>{{ s.name }}</span><span class="xsmall muted">{{ family[s.family] }}</span></button>
+        } @empty { <p class="small muted" style="padding:10px">{{ 'ui.7db01acaf5ff' | t }}</p> }
+      </div>
+    }
+  </div>
+  <ul class="list">
+    @for (s of skills(); track s.skillId) {
+      <li>
+        <span class="name">{{ s.name }}</span>
+        <span class="levels" role="radiogroup" [attr.aria-label]="'Level for ' + s.name">
+          @for (l of [1,2,3,4,5]; track l) {
+            <button type="button" role="radio" [attr.aria-checked]="s.level === l" [class.on]="s.level >= l" (click)="setLevel(s.skillId, l)" [title]="levelLabel[l]"></button>
+          }
+        </span>
+        <span class="xsmall muted lvl">{{ levelLabel[s.level] }}</span>
+        <button class="btn icon sm ghost" type="button" (click)="remove(s.skillId)" [attr.aria-label]="'Remove ' + s.name"><svg lucideIcon="x" [size]="14"></svg></button>
+      </li>
+    } @empty { <li class="muted small empty">{{ 'ui.fd9d7a383ac5' | t }}</li> }
+  </ul>
+</div>
+

@@ -1,0 +1,179 @@
+{
+ "_source": "Extracted verbatim from backend ConceptMatcher.java (concepts-v3 aliases); extend here, not by hand-editing the Java.",
+ "concepts": {
+  "Java": [
+   "java"
+  ],
+  "Spring Boot": [
+   "spring boot",
+   "springboot"
+  ],
+  "Angular": [
+   "angular"
+  ],
+  "React": [
+   "react",
+   "reactjs",
+   "react js"
+  ],
+  "Python": [
+   "python",
+   "بايثون"
+  ],
+  "SQL": [
+   "sql",
+   "structured query language"
+  ],
+  "Databases": [
+   "database",
+   "databases",
+   "base de donnees",
+   "bases de donnees",
+   "قواعد البيانات",
+   "قاعدة البيانات"
+  ],
+  "Machine learning": [
+   "machine learning",
+   "apprentissage automatique",
+   "تعلم الآلة",
+   "التعلم الآلي"
+  ],
+  "Deep learning": [
+   "deep learning",
+   "apprentissage profond",
+   "التعلم العميق"
+  ],
+  "Data analysis": [
+   "data analysis",
+   "data analytics",
+   "analyse de donnees",
+   "analyse des donnees",
+   "تحليل البيانات"
+  ],
+  "Statistics": [
+   "statistics",
+   "statistique",
+   "statistiques",
+   "الإحصاء"
+  ],
+  "Cybersecurity": [
+   "cybersecurity",
+   "cyber security",
+   "cybersecurite",
+   "securite informatique",
+   "الأمن السيبراني"
+  ],
+  "Networking": [
+   "computer networks",
+   "reseaux informatiques",
+   "شبكات الحاسوب"
+  ],
+  "Docker": [
+   "docker"
+  ],
+  "Kubernetes": [
+   "kubernetes",
+   "k8s"
+  ],
+  "Terraform": [
+   "terraform"
+  ],
+  "Linux": [
+   "linux"
+  ],
+  "AWS": [
+   "aws",
+   "amazon web services"
+  ],
+  "CI/CD": [
+   "ci cd",
+   "continuous integration",
+   "integration continue",
+   "التكامل المستمر"
+  ],
+  "REST API": [
+   "rest api",
+   "restful api",
+   "api rest",
+   "api restful"
+  ],
+  "Software testing": [
+   "software testing",
+   "unit testing",
+   "tests unitaires",
+   "test logiciel",
+   "اختبار البرمجيات"
+  ],
+  "Git": [
+   "git",
+   "github",
+   "gitlab"
+  ],
+  "UX design": [
+   "ux design",
+   "user experience design",
+   "design ux",
+   "تصميم تجربة المستخدم"
+  ],
+  "Figma": [
+   "figma"
+  ],
+  "Digital marketing": [
+   "digital marketing",
+   "marketing digital",
+   "marketing numerique",
+   "التسويق الرقمي"
+  ],
+  "Accounting": [
+   "accounting",
+   "comptabilite",
+   "المحاسبة"
+  ],
+  "Financial analysis": [
+   "financial analysis",
+   "analyse financiere",
+   "التحليل المالي"
+  ],
+  "Project management": [
+   "project management",
+   "gestion de projet",
+   "إدارة المشاريع"
+  ],
+  "Supply chain": [
+   "supply chain",
+   "chaine logistique",
+   "سلسلة التوريد"
+  ],
+  "Flutter": [
+   "flutter"
+  ],
+  "Pandas": [
+   "pandas"
+  ],
+  "Power BI": [
+   "power bi",
+   "powerbi"
+  ],
+  "Excel": [
+   "excel"
+  ],
+  "TypeScript": [
+   "typescript"
+  ],
+  "JavaScript": [
+   "javascript"
+  ],
+  "C++": [
+   "c++"
+  ],
+  "C#": [
+   "c#",
+   "c sharp"
+  ],
+  "Human resources": [
+   "human resources",
+   "ressources humaines",
+   "الموارد البشرية"
+  ]
+ }
+}

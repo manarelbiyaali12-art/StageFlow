@@ -1,0 +1,100 @@
+<div class="container detail">
+  @if (error()) {
+    <sf-empty icon="file-x" [title]="'ui.00b2c7b3a139' | t" [text]="'ui.939bddebc229' | t"><a class="btn" routerLink="/internships">{{ 'landing.cta.browse' | t }}</a></sf-empty>
+  } @else if (!offer()) {
+    <div class="card" style="margin-top:32px"><sf-skeleton [lines]="8" /></div>
+  } @else {
+    @let o = offer()!;
+    <a class="back small" routerLink="/internships"><svg lucideIcon="arrow-left" [size]="15"></svg>{{ 'ui.c8e2fb200dcd' | t }}</a>
+    <header class="head card enter">
+      <sf-company-logo [name]="o.company.name" [color]="o.company.brandColor" [size]="64" />
+      <div class="grow stack" style="--gap:8px">
+        <h1><bdi dir="auto">{{ translation.text('title', o.title) }}</bdi></h1>
+        <div class="row small" style="--gap:6px">
+          <a [routerLink]="['/companies', o.company.slug]" class="company">{{ o.company.name }}</a>
+          @if (o.company.verified) { <span class="tag accent"><svg lucideIcon="badge-check"></svg>{{ 'ui.aed3b8c6a7c0' | t }}</span> }
+          @if (o.companySector) { <span class="muted">· <bdi dir="auto">{{ translation.text('companySector', o.companySector) }}</bdi></span> }
+        </div>
+        <div class="facts small">
+          <span><svg lucideIcon="map-pin" [size]="15"></svg>{{ o.city }}</span>
+          <span><svg lucideIcon="building" [size]="15"></svg>{{ workMode[o.workMode] }}</span>
+          <span><svg lucideIcon="clock" [size]="15"></svg>{{ o.durationMonths }} {{ 'ui.f1494311e45e' | t }}</span>
+          <span><svg lucideIcon="graduation-cap" [size]="15"></svg>{{ level[o.level] }}</span>
+          <span><svg lucideIcon="tag" [size]="15"></svg>{{ type[o.type] }}</span>
+          <span class="tnum"><svg lucideIcon="wallet" [size]="15"></svg>{{ o.stipendMad ? ('detail.stipendMonth' | t: { amount: (o.stipendMad | number) ?? '' }) : ('detail.unpaid' | t) }}</span>
+          <span><svg lucideIcon="users" [size]="15"></svg>{{ 'detail.positions' | t: { count: o.positions } }}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="row small muted" style="margin:10px 0;gap:10px" aria-live="polite">
+      @if (translation.pending()) { <span>{{ 'translation.loading' | t }}</span> }
+      @else if (translation.result()?.status === 'translated') { <span>{{ 'translation.auto' | t }}</span><button type="button" class="btn sm" (click)="translation.toggle()">{{ (translation.original() ? 'translation.show' : 'translation.original') | t }}</button> }
+      @else if (translation.result()?.status === 'disabled') { <span>{{ 'translation.disabled' | t }}</span> }
+      @else if (translation.result()?.status === 'unavailable') { <span>{{ 'translation.unavailable' | t }}</span> }
+    </div>
+    <div class="layout">
+      <article class="stack" style="--gap:20px">
+        <section class="card enter enter-1"><h3>{{ 'ui.1e70ba3f3a5e' | t }}</h3><p class="pre-line body"><bdi dir="auto">{{ (translation.text('description', o.description)) | sfText }}</bdi></p></section>
+        @if (o.missions) { <section class="card enter enter-2"><h3>{{ 'ui.35d1d7ec7836' | t }}</h3>
+          <ul class="bullets">@for (m of lines(translation.text('missions', o.missions)); track $index) { <li>{{ m }}</li> }</ul></section> }
+        @if (o.requirements) { <section class="card enter enter-2"><h3>{{ 'ui.56663729aef0' | t }}</h3>
+          <ul class="bullets">@for (m of lines(translation.text('requirements', o.requirements)); track $index) { <li>{{ m }}</li> }</ul></section> }
+        <section class="card enter enter-3"><h3>{{ 'match.crit.skills' | t }}</h3>
+          <div class="row" style="--gap:6px; margin-top:12px">
+            @for (s of o.skills; track s.skillId) {
+              <span class="tag" [class.ok]="match()?.matchedSkills?.includes(s.name)" [class.miss]="match() && s.required && !match()!.matchedSkills.includes(s.name)" [class.req]="!match() && s.required">
+                {{ s.name }}{{ s.required ? '' : ('detail.optional' | t) }}</span>
+            }
+          </div>
+        </section>
+        @if (similar().length) {
+          <section><h3 style="margin-bottom:12px">{{ 'ui.a8ecca91af45' | t }}</h3>
+            <div class="grid grid-2">@for (s of similar(); track s.id) { <sf-offer-card [offer]="s" /> }</div></section>
+        }
+      </article>
+
+      <aside class="side stack" style="--gap:16px">
+        <div class="card stack apply-card" style="--gap:12px">
+          <div class="row between small"><span class="muted">{{ 'ui.147f8a9e57e2' | t }}</span><strong class="tnum">{{ o.deadline | date: 'longDate':undefined:dateLocale.lang }}</strong></div>
+          @if (o.startDate) { <div class="row between small"><span class="muted">{{ 'ui.fc612a2fcc72' | t }}</span><strong class="tnum">{{ o.startDate | date: 'longDate':undefined:dateLocale.lang }}</strong></div> }
+          <div class="row between small"><span class="muted">{{ 'offer.PUBLISHED' | t }}</span><span>{{ o.publishedAt | date: 'longDate':undefined:dateLocale.lang }}</span></div>
+          <hr class="divider" />
+          @if (!auth.user()) {
+            <a class="btn primary block lg" routerLink="/login" [queryParams]="{ returnUrl: '/internships/' + o.id }">{{ 'ui.52cb6fd2de26' | t }}</a>
+            <p class="xsmall muted center">{{ 'ui.b81f2e17e001' | t }} <a routerLink="/register">{{ 'ui.65e5b31cc64f' | t }}</a> {{ 'ui.f9c3e897d474' | t }}</p>
+          } @else if (auth.role() !== 'STUDENT') {
+            <p class="small muted center">{{ 'ui.cae9f3e43aa1' | t }}</p>
+          } @else if (existing(); as ex) {
+            <div class="row between"><span class="small">{{ 'ui.04b46a8bfe63' | t }}</span><sf-status [status]="ex.status" /></div>
+            <a class="btn block" [routerLink]="['/student/applications', ex.id]">{{ 'ui.5322d5ec2cf8' | t }}<svg lucideIcon="arrow-right"></svg></a>
+          } @else if (!o.openForApplications) {
+            <p class="small closed"><svg lucideIcon="lock" [size]="15"></svg>{{ 'ui.fe51db657152' | t }}</p>
+          } @else {
+            <button class="btn primary block lg" type="button" (click)="apply()"><svg lucideIcon="send"></svg>{{ 'ui.a356cc87fc7b' | t }}</button>
+          }
+          <div class="row" style="--gap:8px">
+            @if (auth.role() === 'STUDENT') {
+              <button class="btn grow" type="button" (click)="toggleSave()" [attr.aria-pressed]="saved()"><svg [lucideIcon]="saved() ? 'bookmark-check' : 'bookmark'"></svg>{{ (saved() ? 'nav.saved' : 'common.save') | t }}</button>
+            }
+            <button class="btn grow" type="button" (click)="share()"><svg lucideIcon="share-2"></svg>{{ 'ui.09ca55ca52d2' | t }}</button>
+            @if (auth.user() && auth.role() !== 'ADMIN') {
+              <button class="btn icon" type="button" (click)="report()" [attr.aria-label]="'ui.50b09938bbb7' | t" [title]="'ui.50b09938bbb7' | t"><svg lucideIcon="flag"></svg></button>
+            }
+          </div>
+        </div>
+        @if (match(); as m) { <div class="card"><sf-match-panel [match]="m" [studentView]="true" /></div> }
+        @else if (!auth.user()) {
+          <div class="card teaser stack" style="--gap:8px"><svg lucideIcon="sparkles" [size]="20"></svg><strong>{{ 'ui.68c13a68f147' | t }}</strong>
+            <p class="small muted">{{ 'ui.29c543202526' | t }}</p></div>
+        }
+        <div class="card stack" style="--gap:8px">
+          <div class="row nowrap"><sf-company-logo [name]="o.company.name" [color]="o.company.brandColor" [size]="36" /><strong>{{ o.company.name }}</strong></div>
+          @if (o.companyTagline) { <p class="small muted"><bdi dir="auto">{{ translation.text('companyTagline', o.companyTagline) }}</bdi></p> }
+          <a class="btn sm" [routerLink]="['/companies', o.company.slug]">{{ 'nav.companyProfile' | t }}</a>
+        </div>
+      </aside>
+    </div>
+  }
+</div>
+

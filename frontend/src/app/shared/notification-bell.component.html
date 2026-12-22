@@ -1,0 +1,28 @@
+<button class="btn icon ghost bell" type="button" cdkOverlayOrigin #origin="cdkOverlayOrigin" (click)="toggle()"
+        [attr.aria-expanded]="open()" [attr.aria-label]="'Notifications, ' + store.unread() + ' unread'">
+  <svg lucideIcon="bell" [size]="18"></svg>
+  @if (store.unread() > 0) { <span class="count tnum">{{ store.unread() > 9 ? '9+' : store.unread() }}</span> }
+</button>
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="origin" [cdkConnectedOverlayOpen]="open()"
+             [cdkConnectedOverlayHasBackdrop]="true" cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+             (backdropClick)="open.set(false)" (detach)="open.set(false)" [cdkConnectedOverlayOffsetY]="8"
+             [cdkConnectedOverlayPositions]="[{ originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' }]">
+  <div class="panel" role="dialog" [attr.aria-label]="'ui.753a22b2eb61' | t">
+    <div class="row between head"><strong>{{ 'ui.753a22b2eb61' | t }}</strong>
+      <button class="btn sm ghost" type="button" (click)="store.markAllRead()" [disabled]="store.unread() === 0">{{ 'ui.8958e22c23d1' | t }}</button></div>
+    <div class="items">
+      @if (store.loading() && !store.items().length) { <div style="padding:14px"><sf-skeleton [lines]="4" [height]="34" /></div> }
+      @for (n of store.items(); track n.id) {
+        <button class="item" type="button" [class.unread]="!n.readAt" (click)="openItem(n)">
+          <span class="ic"><svg [lucideIcon]="icon(n.type)" [size]="15"></svg></span>
+          <span class="grow"><strong class="small">{{ n.title }}</strong>
+            @if (n.body) { <span class="xsmall muted body">{{ n.body }}</span> }
+            <span class="xsmall muted">{{ n.createdAt | timeAgo }}</span></span>
+        </button>
+      } @empty {
+        @if (!store.loading()) { <p class="muted small empty">{{ 'ui.5caed0d8480a' | t }}</p> }
+      }
+    </div>
+  </div>
+</ng-template>
+

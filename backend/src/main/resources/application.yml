@@ -1,0 +1,115 @@
+spring:
+  application:
+    name: stageflow
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/stageflow?serverTimezone=UTC&useUnicode=true&characterEncoding=utf8}
+    username: ${DB_USERNAME:stageflow}
+    password: ${DB_PASSWORD:stageflow}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+  jpa:
+    open-in-view: false            # no lazy loading from the web layer: services return DTOs
+    hibernate:
+      ddl-auto: validate           # Flyway owns the schema; Hibernate only checks it
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+        default_batch_fetch_size: 50   # mitigates N+1 on lazy collections
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jackson:
+    default-property-inclusion: non_null
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}          # Mailpit in development
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+  mvc:
+    async:
+      request-timeout: -1            # Server-Sent Events streams are long-lived
+
+server:
+  port: ${PORT:8080}
+  # Trust X-Forwarded-* only from private-network proxies (Nginx in Docker) -> correct client IP for rate limiting
+  forward-headers-strategy: native
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:9091}    # internal only: never published by Docker/Nginx
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: stageflow
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+stageflow:
+  translation:
+    enabled: ${TRANSLATION_ENABLED:false}
+  mfa:
+    require-admin: ${MFA_REQUIRE_ADMIN:false}
+    secrets-file: ${MFA_SECRETS_FILE:}
+  security:
+    jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me-0123456789}
+    access-token-ttl: 15m
+    refresh-token-ttl: 14d
+    cookie-secure: ${COOKIE_SECURE:false}
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200}
+    swagger-public: ${SWAGGER_PUBLIC:true}
+  app:
+    base-url: ${APP_BASE_URL:http://localhost:4200}
+    mail-from: ${MAIL_FROM:StageFlow <no-reply@stageflow.local>}
+    mail-dispatch-enabled: ${MAIL_DISPATCH_ENABLED:true}
+  storage:
+    root: ${STORAGE_ROOT:./data/uploads}
+    scan-required: ${CV_SCAN_REQUIRED:false}
+    scan-host: ${CV_SCAN_HOST:}
+    scan-port: ${CV_SCAN_PORT:3310}
+  ai:
+    url: ${AI_ENGINE_URL:}
+    token: ${AI_ENGINE_TOKEN:}
+    ocr-enabled: ${AI_OCR_ENABLED:false}
+  matching:
+    # hybrid (default): Smart Match 2.0 = rules 80 % + local text similarity 20 % (student-facing only).
+    # rules: exactly the v1 deterministic score everywhere. Recruiters always see the rules score.
+    # concepts: opt-in multilingual concept vector (absolute cosine), see docs/SMART_MATCH_V3.md.
+    mode: ${MATCHING_MODE:hybrid}
+  privacy:
+    # Personal-data lifecycle (see docs/PRIVACY.md). 0 disables a cleanup.
+    deletion-grace-days: ${PRIVACY_DELETION_GRACE_DAYS:14}
+    read-notification-days: ${PRIVACY_READ_NOTIFICATION_DAYS:90}
+    notification-max-age-days: ${PRIVACY_NOTIFICATION_MAX_AGE_DAYS:365}
+    audit-log-days: ${PRIVACY_AUDIT_LOG_DAYS:365}
+    sent-email-days: ${PRIVACY_SENT_EMAIL_DAYS:30}
+    failed-email-days: ${PRIVACY_FAILED_EMAIL_DAYS:90}
+  seo:
+    indexing-enabled: ${SEO_INDEXING_ENABLED:false}
+  demo:
+    enabled: ${DEMO_MODE:false}
+
+logging:
+  level:
+    org.hibernate.SQL: ${SQL_LOG_LEVEL:warn}

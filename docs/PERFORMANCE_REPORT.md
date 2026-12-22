@@ -1,0 +1,3 @@
+# Performance — état RC2
+
+Aucune mesure de charge ou Core Web Vitals n’a été exécutée, car l’application n’a pas pu être construite et démarrée. Les changements de cache visent la fraîcheur locale et ne constituent pas une optimisation mesurée. La validation PDFBox ajoute un coût de parsing à mesurer. Les objectifs et procédures historiques de `PERFORMANCE.md` restent des objectifs, pas des résultats. Lors de la recette, relever la latence p50/p95/p99, débit, erreurs, CPU, mémoire et temps de traitement des CV sous 10/50/100 utilisateurs virtuels et documenter le matériel. Mesurer l'impact du rebuild du corpus et des uploads ; ne publier aucun chiffre avant mesure.

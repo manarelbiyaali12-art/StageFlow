@@ -1,0 +1,54 @@
+@if (meta.demoMode()) {
+  <div class="demo-banner" role="note"><svg lucideIcon="flask-conical" [size]="14" aria-hidden="true"></svg>{{ 'common.demoBanner' | t }}</div>
+}
+<header class="nav" [class.open]="menu()">
+  <div class="container row between nowrap">
+    <a routerLink="/" aria-label="StageFlow" (click)="menu.set(false)"><sf-logo /></a>
+    <nav class="links" [attr.aria-label]="'ui.62bce9422ff2' | t" id="main-links">
+      <a routerLink="/internships" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menu.set(false)">{{ 'nav.internships' | t }}</a>
+      <a routerLink="/companies" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menu.set(false)">{{ 'nav.companies' | t }}</a>
+      <a routerLink="/how-it-works" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menu.set(false)">{{ 'nav.howItWorks' | t }}</a>
+      <div class="mobile-langs" role="group" [attr.aria-label]="'common.language' | t">
+        @for (l of i18n.languages; track l.code) {
+          <button type="button" class="chip" [class.active]="l.code === i18n.lang" [attr.lang]="l.code" (click)="i18n.setLanguage(l.code)">{{ l.label }}</button>
+        }
+      </div>
+    </nav>
+    <div class="row nowrap actions" style="--gap:8px">
+      <button class="btn ghost sm search" type="button" (click)="palette.open.set(true)" aria-keyshortcuts="Control+K">
+        <svg lucideIcon="search" aria-hidden="true"></svg><span class="hide-sm">{{ 'nav.searchShortcut' | t }}</span><span class="sr-only show-sm-sr">{{ 'nav.searchShortcut' | t }}</span><kbd class="hide-sm" aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <label class="sr-only" for="pub-lang">{{ 'common.language' | t }}</label>
+      <select id="pub-lang" class="lang-select hide-sm" (change)="i18n.setLanguage($any($event.target).value)">
+        @for (l of i18n.languages; track l.code) { <option [value]="l.code" [selected]="l.code === i18n.lang">{{ l.code.toUpperCase() }}</option> }
+      </select>
+      <button class="btn icon sm ghost" type="button" (click)="theme.toggle()" [attr.aria-label]="(theme.theme() === 'dark' ? 'common.theme.light' : 'common.theme.dark') | t">
+        <svg [lucideIcon]="theme.theme() === 'dark' ? 'sun' : 'moon'" aria-hidden="true"></svg>
+      </button>
+      @if (auth.user(); as u) {
+        <a class="btn primary sm" [routerLink]="auth.homeUrl()">{{ 'nav.openWorkspace' | t }}<svg lucideIcon="arrow-right" class="flip-rtl" aria-hidden="true"></svg></a>
+      } @else {
+        <a class="btn ghost sm hide-sm" routerLink="/login">{{ 'nav.login' | t }}</a>
+        <a class="btn primary sm" routerLink="/register">{{ 'nav.getStarted' | t }}</a>
+      }
+      <button class="btn icon sm ghost burger" type="button" (click)="menu.update(m => !m)" [attr.aria-label]="'nav.menu' | t" [attr.aria-expanded]="menu()" aria-controls="main-links">
+        <svg [lucideIcon]="menu() ? 'x' : 'menu'" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main" tabindex="-1"><router-outlet /></main>
+<footer class="footer">
+  <div class="container grid">
+    <div class="stack" style="--gap:10px">
+      <sf-logo />
+      <p class="small muted">{{ 'footer.tagline' | t }}<br />{{ 'footer.pitch' | t }}</p>
+    </div>
+    <div class="stack small" style="--gap:6px"><strong>{{ 'footer.product' | t }}</strong>
+      <a routerLink="/internships">{{ 'nav.internships' | t }}</a><a routerLink="/companies">{{ 'nav.companies' | t }}</a><a routerLink="/how-it-works">{{ 'nav.howItWorks' | t }}</a></div>
+    <div class="stack small" style="--gap:6px"><strong>{{ 'footer.getStarted' | t }}</strong>
+      <a routerLink="/register" [queryParams]="{ as: 'student' }">{{ 'footer.student' | t }}</a><a routerLink="/register" [queryParams]="{ as: 'recruiter' }">{{ 'footer.hiring' | t }}</a><a routerLink="/login">{{ 'nav.login' | t }}</a></div>
+    <div class="stack small" style="--gap:6px"><strong>{{ 'footer.legal' | t }}</strong>
+      <a routerLink="/privacy">{{ 'footer.privacy' | t }}</a><a routerLink="/terms">{{ 'footer.terms' | t }}</a></div>
+  </div>
+</footer>

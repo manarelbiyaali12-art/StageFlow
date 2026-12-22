@@ -1,0 +1,25 @@
+<div class="cal card flat">
+  <div class="row between" style="margin-bottom: 12px">
+    <h3>{{ cursor() | date: 'MMMM y' : undefined : displayLanguage() }}</h3>
+    <div class="row" style="--gap:6px">
+      <button class="btn sm" type="button" (click)="goToday()">{{ 'ui.24345a14377f' | t }}</button>
+      <button class="btn icon sm" type="button" (click)="shift(-1)" [attr.aria-label]="'ui.46a299215300' | t"><svg lucideIcon="chevron-left" [size]="16"></svg></button>
+      <button class="btn icon sm" type="button" (click)="shift(1)" [attr.aria-label]="'ui.8abf7cf1d0b3' | t"><svg lucideIcon="chevron-right" [size]="16"></svg></button>
+    </div>
+  </div>
+  <div class="grid7 head">@for (d of weekdays; track d) { <span>{{ d | date: 'EEE' : undefined : displayLanguage() }}</span> }</div>
+  <div class="grid7 body">
+    @for (day of days(); track day.date.getTime()) {
+      <div class="day" [class.out]="!day.inMonth" [class.today]="day.today">
+        <span class="num tnum">{{ day.date.getDate() }}</span>
+        @for (e of day.events; track e.id) {
+          <button type="button" class="event" [attr.data-status]="e.status" (click)="select.emit(e)"
+                  [attr.aria-label]="(e.candidateName ?? e.offerTitle) + ' · ' + (e.scheduledAt | date: 'HH:mm' : undefined : displayLanguage())">
+            <span class="tnum">{{ e.scheduledAt | date: 'HH:mm' : undefined : displayLanguage() }}</span> {{ e.candidateName ?? e.companyName }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+</div>
+

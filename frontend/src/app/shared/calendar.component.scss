@@ -1,0 +1,15 @@
+.grid7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.head span { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sf-ink-3); padding: 0 6px 8px; }
+.body { border-top: 1px solid var(--sf-border); border-left: 1px solid var(--sf-border); border-radius: var(--sf-radius); overflow: hidden; }
+.day { min-height: 92px; padding: 6px; border-right: 1px solid var(--sf-border); border-bottom: 1px solid var(--sf-border); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.day.out { background: var(--sf-surface-2); }
+.day.out .num { color: var(--sf-ink-3); }
+.num { font-size: 0.78rem; font-weight: 600; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
+.today .num { background: var(--sf-primary); color: var(--sf-on-primary); }
+.event { text-align: left; border: 0; border-left: 3px solid var(--sf-primary); background: var(--sf-primary-soft); color: var(--sf-primary-ink); font-size: 0.72rem; padding: 3px 6px; border-radius: 5px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event[data-status='CONFIRMED'] { border-color: var(--sf-accent); background: var(--sf-accent-soft); color: var(--sf-accent); }
+.event[data-status='CANCELLED'] { text-decoration: line-through; opacity: 0.6; }
+.event[data-status='RESCHEDULE_REQUESTED'] { border-color: var(--sf-warning); background: var(--sf-warning-soft); color: var(--sf-warning); }
+.event[data-status='COMPLETED'] { border-color: var(--sf-ink-3); background: var(--sf-surface-2); color: var(--sf-ink-2); }
+@media (max-width: 720px) { .day { min-height: 56px; } .event { font-size: 0; padding: 3px; } .event span { font-size: 0.65rem; } }
+  

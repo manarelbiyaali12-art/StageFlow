@@ -1,0 +1,72 @@
+<div class="dialog wide" role="dialog" aria-labelledby="apply-title">
+  <div class="dialog-head">
+    <div><span class="eyebrow">{{ 'ui.cfea419c3b4e' | t }}</span><h3 id="apply-title">{{ data.offer.title }}</h3><p class="small muted">{{ data.offer.company.name }}</p></div>
+    <button class="btn icon sm ghost" type="button" (click)="ref.close()" [attr.aria-label]="'common.close' | t"><svg lucideIcon="x" [size]="16"></svg></button>
+  </div>
+  <ol class="stepper" [attr.aria-label]="'ui.cdde4f20ba31' | t">
+    @for (s of steps; track s; let i = $index) {
+      <li [class.active]="i === step()" [class.done]="i < step()"><span>{{ i < step() ? '✓' : i + 1 }}</span>{{ (s) | sfText }}</li>
+    }
+  </ol>
+  <div class="dialog-body">
+    @if (!profile()) { <sf-skeleton [lines]="4" /> } @else {
+      @switch (step()) {
+        @case (0) {
+          <div class="stack">
+            <div class="row nowrap"><div class="grow">
+              <strong>{{ 'ui.5ee1bdd2e61c' | t }} {{ profile()!.completeness }}{{ 'ui.dfdcd775c1cc' | t }}</strong>
+              <div class="progress"><span [style.width.%]="profile()!.completeness"></span></div></div>
+              @if (data.match) { <sf-score-ring [score]="data.match.score" [size]="52" /> }
+            </div>
+            <ul class="check-list">
+              @for (c of profile()!.checklist; track c.key) {
+                <li [class.done]="c.done"><svg [lucideIcon]="c.done ? 'circle-check' : 'circle-dashed'" [size]="16"></svg>{{ c.label }}</li>
+              }
+            </ul>
+            @if (profile()!.completeness < 60) { <p class="small warn">{{ 'ui.3ae61824aaf7' | t }} <a routerLink="/student/profile" (click)="ref.close()">{{ 'ui.dfaa6f5e4527' | t }}</a></p> }
+          </div>
+        }
+        @case (1) {
+          <div class="stack">
+            <p class="small muted">{{ 'ui.e14d64991545' | t }}</p>
+            @for (r of profile()!.resumes; track r.id) {
+              <label class="option" [class.selected]="resumeId() === r.id">
+                <input type="radio" name="resume" [value]="r.id" [ngModel]="resumeId()" (ngModelChange)="resumeId.set($event)" />
+                <svg lucideIcon="file-text" [size]="18"></svg><span class="grow"><strong class="small">{{ r.label }}</strong><span class="xsmall muted"> · {{ r.originalFilename }}</span></span>
+              </label>
+            } @empty { <p class="small warn">{{ 'ui.9661a1d733a4' | t }}</p> }
+            <label class="option dashed">
+              <svg lucideIcon="upload" [size]="18"></svg><span class="grow small">{{ (uploading() ? 'Uploading…' : 'Upload a new PDF (max 5 MB)') | sfText }}</span>
+              <input type="file" accept="application/pdf" class="sr-only" (change)="upload($event)" [disabled]="uploading()" />
+            </label>
+            <label class="option" [class.selected]="resumeId() === null">
+              <input type="radio" name="resume" [ngModel]="resumeId()" [value]="null" (ngModelChange)="resumeId.set(null)" /><span class="small">{{ 'ui.e2838afd0dd2' | t }}</span>
+            </label>
+          </div>
+        }
+        @case (2) {
+          <div class="field">
+            <label for="cover">{{ 'ui.80c40a5c8be5' | t }} <span class="muted">{{ 'ui.45bfd8fb2b87' | t }}</span></label>
+            <textarea id="cover" class="textarea" rows="9" maxlength="4000" [ngModel]="cover()" (ngModelChange)="cover.set($event)"
+              [placeholder]="'ui.1594892c51bc' | t"></textarea>
+            <span class="hint tnum">{{ cover().length }} / 4000</span>
+          </div>
+        }
+        @case (3) {
+          <div class="stack review">
+            <div><span class="label">{{ 'ui.3898b9aa0620' | t }}</span><p>{{ data.offer.title }} — {{ data.offer.company.name }}</p></div>
+            <div><span class="label">{{ 'ui.b3bd0b5a7049' | t }}</span><p>{{ (resumeLabel()) | sfText }}</p></div>
+            <div><span class="label">{{ 'ui.80c40a5c8be5' | t }}</span><p class="pre-line small">{{ cover() || '—' }}</p></div>
+            <p class="xsmall muted"><svg lucideIcon="shield-check" [size]="13"></svg> {{ 'ui.0d07f447200d' | t }}</p>
+          </div>
+        }
+      }
+    }
+  </div>
+  <div class="dialog-foot">
+    @if (step() > 0) { <button class="btn ghost" type="button" (click)="step.set(step() - 1)">{{ 'common.back' | t }}</button> }
+    @if (step() < 3) { <button class="btn primary" type="button" (click)="step.set(step() + 1)" [disabled]="!profile()">{{ 'common.continue' | t }}</button> }
+    @else { <button class="btn primary" type="button" (click)="submit()" [disabled]="submitting()"><svg lucideIcon="send"></svg>{{ (submitting() ? 'Sending…' : 'Submit application') | sfText }}</button> }
+  </div>
+</div>
+

@@ -1,0 +1,27 @@
+.match { display: flex; flex-direction: column; gap: 16px; }
+.criteria { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.bar { height: 6px; border-radius: 99px; background: var(--sf-surface-3); overflow: hidden; margin: 6px 0 4px; }
+.bar span { display: block; height: 100%; background: var(--sf-primary); border-radius: 99px; transition: width 600ms var(--sf-ease); }
+svg.ok { color: var(--sf-accent); }
+.tip { display: flex; gap: 8px; align-items: flex-start; background: var(--sf-warning-soft); color: var(--sf-ink-2); padding: 10px 12px; border-radius: var(--sf-radius); }
+.tip svg { color: var(--sf-warning); margin-top: 3px; flex: none; }
+  
+.text-crit .bar span { background: var(--sf-accent); }
+.tag.cv { border-style: dashed; }
+.note { display: flex; gap: 8px; align-items: flex-start; background: var(--sf-surface-2); color: var(--sf-ink-2); padding: 10px 12px; border-radius: var(--sf-radius); margin: 0; }
+.note svg { color: var(--sf-ink-3); margin-top: 3px; flex: none; }
+
+/* Consistent keyboard focus, readable wrapping and no clipped RTL skill labels. */
+.match { min-width: 0; overflow-wrap: anywhere; }
+.criteria li { min-width: 0; }
+.tag { white-space: normal; max-width: 100%; }
+.match a:focus-visible { outline: 2px solid var(--sf-primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none !important; } }
+
+/* Career assistant: local, accessible, and no layout shifting animations. */
+.career-copilot { display:grid; gap:12px; padding:18px; border:1px solid var(--sf-primary); border-radius:var(--sf-radius); background:var(--sf-surface-2); }
+.career-copilot h3,.career-copilot p { margin:0; }
+.career-step { padding:12px; border-inline-start:3px solid var(--sf-accent); background:var(--sf-surface-3); border-radius:var(--sf-radius); }
+.career-step ul { margin:8px 0 0; padding-inline-start:20px; }
+.career-step .row { margin-top:8px; }
+.career-copilot .btn { justify-self:start; }

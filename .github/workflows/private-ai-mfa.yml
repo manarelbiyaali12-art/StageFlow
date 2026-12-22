@@ -1,0 +1,90 @@
+name: Private AI and MFA validation
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng tesseract-ocr-ara fonts-dejavu-core
+      - working-directory: ai-engine
+        run: |
+          python -m pip install -r requirements-test.txt
+          mkdir -p ../ci-evidence
+          set -o pipefail
+          STAGEFLOW_TESSDATA=/usr/share/tesseract-ocr/5/tessdata python -m unittest discover -s tests -v 2>&1 | tee ../ci-evidence/python.log
+      - name: Scientific pipeline regression tests (no independent training)
+        working-directory: ai-evaluation
+        run: |
+          python -m pip install -r requirements.txt
+          set -o pipefail
+          python -m unittest discover -v 2>&1 | tee ../ci-evidence/research-tests.log
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Authenticated Java to Python transport and scanned PDF
+        run: |
+          set -o pipefail
+          bash scripts/validation/run-unified-transport.sh 2>&1 | tee ci-evidence/java-python-transport.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: python-evidence
+          path: ci-evidence/
+          if-no-files-found: warn
+  integrated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Isolated TOTP reference vectors
+        run: bash scripts/validation/run-offline-totp.sh
+      - name: Prepare ephemeral demo-only fixtures
+        run: |
+          mkdir -p .secrets
+          printf 'admin@demo.stageflow.dev GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ\n' > .secrets/ci.mfa-secrets
+          sudo chown 10001:10001 .secrets/ci.mfa-secrets
+          sudo chmod 0400 .secrets/ci.mfa-secrets
+          printf 'JWT_SECRET=%s\nAI_ENGINE_TOKEN=%s\nMFA_HOST_FILE=%s\nAI_OCR_ENABLED=true\n' "$(openssl rand -base64 48)" "$(openssl rand -base64 48)" "$PWD/.secrets/ci.mfa-secrets" > .env
+      - name: Build and start isolated stack
+        run: docker compose -f docker-compose.yml -f docker-compose.ai.yml -f docker-compose.mfa.yml up -d --build --wait --wait-timeout 300
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - working-directory: e2e
+        run: npm ci && npx playwright install --with-deps chromium
+      - working-directory: e2e
+        env:
+          E2E_BASE_URL: http://localhost:8081
+          E2E_PRIVATE_AI_MFA: '1'
+        run: npx playwright test tests/private-ai-mfa.spec.ts --retries=0
+      - name: Collect container logs
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.ai.yml -f docker-compose.mfa.yml logs --no-color > compose-private-ai-logs.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: private-ai-mfa-evidence
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+            compose-private-ai-logs.txt
+          if-no-files-found: warn
+      - name: Stop isolated runner stack
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.ai.yml -f docker-compose.mfa.yml down -v

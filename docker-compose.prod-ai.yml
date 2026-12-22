@@ -1,0 +1,33 @@
+# OPTIONAL production overlay. Do not activate until full integrated security and relevance gates pass.
+# docker compose --env-file .env.prod -f docker-compose.prod.yml -f docker-compose.prod-ai.yml config --quiet
+services:
+  backend:
+    environment:
+      MATCHING_MODE: python
+      AI_ENGINE_URL: http://ai-engine:8090
+      AI_ENGINE_TOKEN: ${AI_ENGINE_TOKEN:?Set a distinct random token of at least 32 characters}
+      AI_OCR_ENABLED: ${AI_OCR_ENABLED:-false}
+    networks: [web, data, egress, ai-private]
+    depends_on:
+      ai-engine:
+        condition: service_healthy
+  ai-engine:
+    build: ./ai-engine
+    image: stageflow-ai:${APP_VERSION:-1.2.0}
+    restart: unless-stopped
+    environment:
+      AI_ENGINE_TOKEN: ${AI_ENGINE_TOKEN:?Set AI_ENGINE_TOKEN}
+    networks: [ai-private]
+    read_only: true
+    tmpfs: [/tmp:size=256m,mode=1777]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
+networks:
+  ai-private:
+    internal: true

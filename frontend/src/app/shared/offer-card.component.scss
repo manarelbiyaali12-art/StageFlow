@@ -1,0 +1,15 @@
+.offer { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.top { display: flex; gap: 12px; align-items: flex-start; }
+.title { font-family: var(--sf-font-display); font-weight: 700; color: var(--sf-ink); font-size: 1rem; line-height: 1.3; display: block; }
+.title::after { content: ''; position: absolute; inset: 0; }
+.offer { position: relative; }
+.fav, sf-score-ring { position: relative; z-index: 1; }
+.company { color: var(--sf-ink-3); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.verified { color: var(--sf-accent); }
+.summary { color: var(--sf-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--sf-ink-3); }
+.meta span { display: inline-flex; align-items: center; gap: 5px; }
+.skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.foot { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; margin-top: auto; padding-top: 4px; border-top: 1px solid var(--sf-border); padding-top: 10px; }
+.fav.on { color: var(--sf-primary); }
+  

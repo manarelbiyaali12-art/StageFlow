@@ -1,0 +1,31 @@
+case_id	relevant	profile	offer
+C01	1	analyse financière, comptabilité, Excel	Financial analysis and accounting with Excel
+C02	0	analyse financière, comptabilité, Excel	Docker Kubernetes Linux
+C03	1	الأمن السيبراني، شبكات الحاسوب، لينكس Linux	Cybersecurity and computer networks with Linux
+C04	0	الأمن السيبراني، شبكات الحاسوب	UX design, Figma
+C05	1	software testing, Java, REST API	tests unitaires Java API REST
+C06	0	software testing, Java, REST API	gestion de projet, marketing digital
+C07	1	التسويق الرقمي، إدارة المشاريع	marketing numérique, gestion de projet
+C08	0	التسويق الرقمي، إدارة المشاريع	analyse des données, statistiques
+C09	1	K8s Docker Terraform	Kubernetes Docker AWS
+C10	0	Java Angular TypeScript	Java accounting Excel
+C11	1	bases de données SQL Python	base de données SQL, Python
+C12	0	bases de données SQL Python	comptabilité Excel gestion de projet
+C13	1	Java Spring Boot REST API	Java Spring Boot SQL
+C14	0	Java Spring Boot REST API	JavaScript React UX design
+C15	1	apprentissage automatique, apprentissage profond	التعلم الآلي، التعلم العميق
+C16	0	apprentissage automatique, apprentissage profond	المحاسبة، التحليل المالي
+C17	1	Flutter JavaScript	Flutter TypeScript JavaScript
+C18	0	Docker Kubernetes	Docker Figma UX design
+C19	1	ressources humaines gestion de projet	Human resources project management
+C20	0	ressources humaines gestion de projet	machine learning statistics
+C21	1	chirurgie orthopédique anesthésie	orthopedic surgery anesthesia
+C22	0	chirurgie orthopédique anesthésie	agriculture irrigation
+C23	1	Python Pandas Data analysis	Python SQL Data analysis
+C24	0	Python Pandas Data analysis	Python networking cybersecurity
+C25	1	je développe des interfaces Angular et TypeScript	Frontend Angular TypeScript
+C26	0	je développe des interfaces Angular et TypeScript	Java Spring Boot Angular
+C27	0	I do not know Java or Python; learning them	Java Python required
+C28	0	I have no experience with Docker or Linux	Docker Linux infrastructure
+C29	1	chaîne logistique gestion de projet	Supply chain project management
+C30	1	تحليل البيانات والإحصاء و Python	Data analysis statistics Python

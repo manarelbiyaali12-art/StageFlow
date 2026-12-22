@@ -1,0 +1,12 @@
+<div class="page">
+  <div class="page-head"><div><h1>{{ 'nav.companies' | t }}</h1><p>{{ 'ui.64080c0291e3' | t }}</p></div></div>
+  @if (!items()) { <div class="card"><sf-skeleton [lines]="6" /></div> } @else {
+    <div class="table-wrap"><table class="table"><thead><tr><th>{{ 'ui.7a1994999d18' | t }}</th><th>{{ 'ui.39fd2070d41b' | t }}</th><th>{{ 'ui.4271627f4f0b' | t }}</th><th>{{ 'ui.54999bde8f4c' | t }}</th><th>{{ 'nav.offers' | t }}</th><th>{{ 'ui.accf40c89baa' | t }}</th><th>{{ 'ui.bae7d5be7082' | t }}</th></tr></thead>
+      <tbody>@for (c of items()!; track c.id) {
+        <tr><td><a [routerLink]="['/companies', c.slug]"><strong class="small">{{ c.name }}</strong></a></td><td class="small">{{ c.sector }}</td><td class="small">{{ c.city }}</td>
+          <td class="tnum">{{ c.members }}</td><td class="tnum">{{ c.offers }}</td><td class="small tnum">{{ c.createdAt | date: 'mediumDate' : undefined : displayLanguage() }}</td>
+          <td>@if (c.verified) { <span class="tag accent"><svg lucideIcon="badge-check"></svg>{{ 'ui.aed3b8c6a7c0' | t }}</span> } @else { <button class="btn sm primary" type="button" (click)="verify(c)">{{ 'ui.dda6ac27b9d3' | t }}</button> }</td></tr>
+      }</tbody></table></div>
+  }
+</div>
+  

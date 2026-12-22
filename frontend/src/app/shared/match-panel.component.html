@@ -1,0 +1,102 @@
+<div class="match">
+  <div class="row nowrap">
+    <sf-score-ring [score]="match().score" [size]="72" />
+    <div>
+      <div class="eyebrow">{{ 'match.eyebrow' | t }}</div>
+      <h3>{{ bandLabel() }}</h3>
+      <p class="xsmall muted">{{ (python() ? 'match.subtitle.python' : concepts() ? 'match.subtitle.concepts' : hybrid() ? 'match.subtitle.hybrid' : 'match.subtitle.rules') | t }}</p>
+    </div>
+  </div>
+  <ul class="criteria">
+    @for (c of match().criteria; track c.key) {
+      <li [class.text-crit]="c.key === 'text' || c.key === 'concepts'">
+        <div class="row between nowrap small">
+          <span class="row nowrap" style="--gap:6px">
+            <svg [lucideIcon]="c.satisfied ? 'circle-check' : 'circle-dashed'" [size]="15" [class.ok]="c.satisfied" aria-hidden="true"></svg>
+            {{ critLabel(c) }}
+          </span>
+          <span class="tnum muted">{{ c.earned | number: '1.0-1' }} / {{ c.weight }}</span>
+        </div>
+        <div class="bar" role="progressbar" [attr.aria-label]="critLabel(c)" [attr.aria-valuenow]="c.earned" [attr.aria-valuemax]="c.weight" aria-valuemin="0"><span [style.width.%]="c.weight > 0 ? (c.earned / c.weight) * 100 : 0"></span></div>
+        <p class="xsmall muted" dir="auto">{{ (c.detail) | sfText }}</p>
+      </li>
+    }
+  </ul>
+  @if (detailsInEnglish) {
+    <p class="xsmall muted">{{ 'match.explanationsEn' | t }}</p>
+  }
+
+  @if (semantic(); as s) {
+    @if (s.note) {
+      <p class="note small"><svg lucideIcon="info" [size]="14" aria-hidden="true"></svg>{{ noteLabel(s.note) }}</p>
+    }
+    @if (s.sharedTerms.length) {
+      <div class="stack" style="--gap:6px">
+        <div class="label">{{ 'match.sharedTitle' | t }}</div>
+        <div class="row" style="--gap:6px">@for (t of s.sharedTerms; track t) { <span class="tag" lang="en">{{ t }}</span> }</div>
+      </div>
+    }
+    @if (s.cvSkillsNotInProfile.length) {
+      <div class="stack" style="--gap:6px">
+        <div class="label">{{ 'match.cvSkills' | t }}</div>
+        <div class="row" style="--gap:6px">
+          @for (t of s.cvSkillsNotInProfile; track t) { <span class="tag cv">{{ t }}</span> }
+          @if (studentView()) {
+            <a class="btn sm ghost" routerLink="/student/profile">{{ 'match.addToProfile' | t }}</a>
+          }
+        </div>
+      </div>
+    }
+    @if (s.offerTextSkills.length) {
+      <div class="stack" style="--gap:6px">
+        <div class="label">{{ 'match.offerTextSkills' | t }}</div>
+        <div class="row" style="--gap:6px">@for (t of s.offerTextSkills; track t) { <span class="tag">{{ t }}</span> }</div>
+      </div>
+    }
+  }
+
+  @if (showSkills()) {
+    <div class="stack" style="--gap:8px">
+      @if (match().matchedSkills.length) {
+        <div class="label">{{ 'match.matchingSkills' | t }}</div>
+        <div class="row" style="--gap:6px">@for (s of match().matchedSkills; track s) { <span class="tag ok">{{ s }}</span> }</div>
+      }
+      @if (match().missingRequiredSkills.length || match().missingNiceToHaveSkills.length) {
+        <div class="label">{{ 'match.toDevelop' | t }}</div>
+        <div class="row" style="--gap:6px">
+          @for (s of match().missingRequiredSkills; track s) { <span class="tag miss">{{ s }}</span> }
+          @for (s of match().missingNiceToHaveSkills; track s) { <span class="tag">{{ s }} · {{ 'match.niceToHave' | t }}</span> }
+        </div>
+      }
+      @for (s of match().suggestions; track s) {
+        <p class="tip small" [attr.lang]="detailsInEnglish ? 'en' : null" [attr.dir]="detailsInEnglish ? 'ltr' : null"><svg lucideIcon="lightbulb" [size]="14" aria-hidden="true"></svg>{{ s }}</p>
+      }
+    </div>
+  }
+  @if (studentView() && showSkills()) {
+    <section class="career-copilot" aria-labelledby="career-copilot-title">
+      <div class="eyebrow">{{ 'career.eyebrow' | t }}</div>
+      <h3 id="career-copilot-title">{{ 'career.title' | t }}</h3>
+      <p class="small muted">{{ 'career.disclaimer' | t }}</p>
+      @if (plan().required.length) {
+        <div class="career-step"><strong>01 · {{ 'career.required' | t }}</strong>
+          <ul>@for (skill of plan().required; track skill) { <li>{{ skill }} — {{ 'career.practice' | t }}</li> }</ul>
+        </div>
+      }
+      @if (plan().optional.length) {
+        <div class="career-step"><strong>02 · {{ 'career.optional' | t }}</strong>
+          <ul>@for (skill of plan().optional; track skill) { <li>{{ skill }}</li> }</ul>
+        </div>
+      }
+      @if (plan().strengths.length) {
+        <div class="career-step"><strong>03 · {{ 'career.strengths' | t }}</strong>
+          <div class="row" style="--gap:6px">@for (skill of plan().strengths; track skill) { <span class="tag ok">{{ skill }}</span> }</div>
+        </div>
+      }
+      @if (!plan().required.length && !plan().optional.length && !plan().strengths.length) {
+        <p class="small">{{ 'career.noEvidence' | t }}</p>
+      }
+      <a class="btn sm ghost" routerLink="/student/profile">{{ 'career.profile' | t }}</a>
+    </section>
+  }
+</div>
