@@ -13,5 +13,16 @@ test('career insights exposes advisory status, selectable planning horizon and a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(copilot).toBeVisible();
+  console.log('OVERFLOW DEBUG', await page.evaluate(() =>
+  [...document.querySelectorAll('body *')]
+    .map(el => ({
+      tag: el.tagName,
+      class: el.className?.toString(),
+      right: Math.round(el.getBoundingClientRect().right),
+      width: Math.round(el.getBoundingClientRect().width)
+    }))
+    .filter(el => el.right > window.innerWidth + 1)
+    .slice(0, 20)
+));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBeTruthy();
 });
