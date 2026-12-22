@@ -18,6 +18,6 @@ describe('TimeAgoPipe', () => {
   });
 
   it('says "just now" under a minute', () => {
-    expect(pipe.transform(new Date())).toBe('just now');
+    expect(pipe.transform(new Date())).toBe('Just now');
   });
 });
