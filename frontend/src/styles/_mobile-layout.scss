@@ -1,0 +1,69 @@
+/* Responsive sizing for the public landing and student insights pages. */
+@media (max-width: 560px) {
+  sf-landing, sf-insights {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  sf-landing :is(.container, .hero-grid, .hero-copy, .flow-visual, .flow-card),
+  sf-insights :is(.page, .card, .grid, .copilot-plan, .universe-grid) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  sf-landing .hero-grid,
+  sf-landing .split,
+  sf-landing :is(.grid-2, .grid-3, .grid-4),
+  sf-insights :is(.grid-2, .grid-3, .grid-4, .universe-grid) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  sf-landing .hero-search :is(.input-icon, .input),
+  sf-insights :is(.input, .copilot-plan li, .universe-detail) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  sf-landing .hero-search .input-icon { inline-size: 100%; }
+  sf-landing .hero-search .input { inline-size: 100%; }
+  sf-landing :is(.section-head, .hero-actions),
+  sf-insights :is(.page-head, .card-head, .copilot-heading, .cov, .legend) {
+    flex-wrap: wrap;
+  }
+
+  sf-insights :is(.page-head > div, .copilot-heading > div, .copilot-plan li > div) {
+    min-inline-size: 0;
+  }
+
+  sf-insights :is(.tag, .name, .universe-node, .copilot-plan li, .cov),
+  sf-landing :is(.pill, .chip, .cat) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-inline-size: 100%;
+  }
+
+  sf-insights .demand li {
+    grid-template-columns: minmax(0, 1fr) minmax(24px, 1fr) 24px 18px;
+    gap: 6px;
+  }
+
+  sf-public-layout .nav .container {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+
+  sf-public-layout .nav .actions { gap: 4px; }
+}
+
+@media (max-width: 820px) {
+  .shell, .shell.collapsed { grid-template-columns: minmax(0, 1fr) !important; }
+  .main, .content { min-inline-size: 0; }
+}
+
+@media (max-width: 560px) {
+  sf-insights sf-chart { display: block; min-inline-size: 0; max-inline-size: 100%; }
+  sf-insights .demand .name { overflow-wrap: anywhere; min-inline-size: 0; }
+  sf-public-layout .nav .actions { min-inline-size: 0; flex-wrap: wrap; }
+  sf-public-layout .nav .container { height: auto; min-height: 64px; padding-block: 6px; }
+}
