@@ -13,11 +13,12 @@ svg.ok { color: var(--sf-accent); }
 @media (max-width: 900px) { .roadmap ol { grid-template-columns: 1fr; } }
   
 
-.copilot { margin-block-end: 18px; padding: clamp(16px,3vw,28px); border-inline-start: 4px solid var(--sf-primary); display:grid; gap:16px; }
+.copilot { width:100%; max-width:100%; min-width:0; margin-block-end: 18px; padding: clamp(16px,3vw,28px); border-inline-start: 4px solid var(--sf-primary); display:grid; gap:16px; }
 .copilot-heading { display:flex; justify-content:space-between; align-items:start; gap:12px; flex-wrap:wrap; }
+.copilot-heading > div { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .copilot-heading h2 { margin-block:6px; font-size:clamp(1.35rem,2.5vw,1.8rem); }
-.copilot-controls { flex-wrap:wrap; }
-.copilot-plan { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; list-style:none; padding:0; margin:0; }
+.copilot-controls { width:100%; max-width:100%; flex-wrap:wrap; }
+.copilot-plan { width:100%; max-width:100%; min-width:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px; list-style:none; padding:0; margin:0; }
 .copilot-plan li { display:flex; flex-direction:column; gap:9px; padding:16px; background:var(--sf-surface-2); border:1px solid var(--sf-border); border-radius:var(--sf-radius-lg); overflow-wrap:anywhere; }
 .week { font-size:.75rem; font-weight:700; color:var(--sf-primary); }
 @media(max-width:560px){ .demand li{grid-template-columns:minmax(80px,1fr) minmax(36px,1fr) 24px 18px;gap:6px} }

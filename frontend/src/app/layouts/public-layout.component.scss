@@ -18,6 +18,10 @@ kbd { font-size: 0.68rem; border: 1px solid var(--sf-border-strong); border-radi
   .burger { display: inline-flex; }
   .hide-sm { display: none; }
   .footer .grid { grid-template-columns: 1fr 1fr; }
+  .nav .container { min-width: 0; gap: 6px; }
+  .nav .container > a { min-width: 0; }
+  .nav .actions { min-width: 0; gap: 4px; }
+  .nav .actions .btn.primary.sm { padding-inline: 8px; }
 }
   
 

@@ -3,6 +3,7 @@
   background: radial-gradient(600px 300px at 75% 30%, color-mix(in srgb, var(--sf-primary) 16%, transparent), transparent 70%),
               radial-gradient(420px 260px at 20% 10%, color-mix(in srgb, var(--sf-accent) 12%, transparent), transparent 70%); }
 .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+.hero-grid > * { min-width: 0; max-width: 100%; }
 h1 { font-size: clamp(2.5rem, 1.6rem + 4vw, 4.3rem); line-height: 1.02; letter-spacing: -0.045em; }
 .flow-word { background: linear-gradient(90deg, var(--sf-primary), var(--sf-accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lead { font-size: 1.12rem; color: var(--sf-ink-2); max-width: 540px; }
@@ -12,8 +13,11 @@ h1 { font-size: clamp(2.5rem, 1.6rem + 4vw, 4.3rem); line-height: 1.02; letter-s
 .hero-search .input { border: 0; box-shadow: none !important; height: 46px; }
 .quick .chip { height: 26px; font-size: 0.76rem; }
 
-.flow-visual { position: relative; padding: 30px 10px; perspective: 1100px; }
-.flow-card { position: relative; padding: 22px; display: flex; flex-direction: column; gap: 18px; border: 1px solid color-mix(in srgb,var(--sf-primary) 32%,var(--sf-border)); border-radius: 24px; background: linear-gradient(145deg,var(--sf-surface),var(--sf-surface-2)); box-shadow: 0 28px 65px color-mix(in srgb,var(--sf-primary) 18%,transparent),var(--sf-shadow-2); transition: transform 450ms ease; }
+.flow-visual { position: relative; width: 100%; min-width: 0; max-width: 520px; padding: 30px 10px; perspective: 1100px; }
+.flow-card { position: relative; width: 100%; min-width: 0; max-width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 18px; border: 1px solid color-mix(in srgb,var(--sf-primary) 32%,var(--sf-border)); border-radius: 24px; background: linear-gradient(145deg,var(--sf-surface),var(--sf-surface-2)); box-shadow: 0 28px 65px color-mix(in srgb,var(--sf-primary) 18%,transparent),var(--sf-shadow-2); transition: transform 450ms ease; }
+.flow-card .row.between { min-width: 0; }
+.flow-card .row.between > :first-child { min-width: 0; max-width: 100%; }
+.flow-card .row.between > :first-child > div { min-width: 0; overflow-wrap: anywhere; }
 .fake-logo { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: var(--sf-primary); background: var(--sf-primary-soft); }
 .flow-svg { width: 100%; height: 90px; overflow: visible; }
 .flow-track { fill: none; stroke: var(--sf-border-strong); stroke-width: 2.5; stroke-dasharray: 4 6; }
@@ -137,4 +141,6 @@ details p { padding: 0 20px 18px; }
   .hero-actions .btn { flex: 1 1 100%; justify-content: center; white-space: normal; }
   .steps li { overflow-wrap: anywhere; }
   .flow-card { padding: 14px; }
+  .flow-card .row.between { align-items: flex-start; }
+  .hero-copy { width: 100%; }
 }
