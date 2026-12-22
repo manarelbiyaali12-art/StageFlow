@@ -138,3 +138,28 @@ details p { padding: 0 20px 18px; }
   .steps li { overflow-wrap: anywhere; }
   .flow-card { padding: 14px; }
 }
+@media (max-width: 560px) {
+  .hero-grid, .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-copy, .flow-visual, .flow-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hero-search .input-icon {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .section-head {
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
