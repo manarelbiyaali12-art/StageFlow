@@ -58,3 +58,13 @@ kbd { font-size: 0.68rem; border: 1px solid var(--sf-border-strong); border-radi
 :host-context([dir='rtl']) .chev, :host-context([dir='rtl']) .collapse-btn svg { transform: scaleX(-1); }
 
 @media (max-width: 820px) { :host-context([dir='rtl']) .sidebar { transform: translateX(100%); } :host-context([dir='rtl']) .mobile-open .sidebar { transform: none; } }
+@media (max-width: 820px) {
+  .shell, .shell.collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main, .content {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
