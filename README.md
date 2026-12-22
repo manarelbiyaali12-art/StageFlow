@@ -1,24 +1,3 @@
-> **Private Edition — Manar.** Windows: commencer par `LIRE_MOI_MANAR.md`. Le mode prive est le lancement Windows par defaut, sans donnees de demonstration. Les instructions de demo ci-dessous sont historiques / reservees aux tests.
-
-> **R4 Unified Scientific Consolidation — NO-GO production.** Lire [GENESIS_R4_SCIENTIFIC_CONSOLIDATION_STATUS.md](GENESIS_R4_SCIENTIFIC_CONSOLIDATION_STATUS.md) et les preuves fraîches sous `deliverables/validation/r4-final-merge/`. Les sections suivantes sont historiques.
-
-> **Genesis R4 — fusion des deux branches (NO-GO production).** Les résultats courants sont dans [GENESIS_R4_MERGED_STATUS.md](GENESIS_R4_MERGED_STATUS.md). Les sections ci-dessous et les médias sont historiques.
-
-> **Genesis R4 — fusion ciblée, NO-GO production.** Lire [GENESIS_R4_STATUS.md](GENESIS_R4_STATUS.md) et les preuves fraîches sous `deliverables/validation/genesis-r4/`. Tous les anciens résultats et médias sont historiques.
-
-> **Genesis R3 — NO-GO production.** Latest evidence and instructions: [GENESIS_R3_STATUS.md](GENESIS_R3_STATUS.md). Earlier badges, screenshots, reports and scores are historical.
-
-> **Platinum RC2 — NO-GO production.** Lire [PLATINUM_RC2_STATUS.md](PLATINUM_RC2_STATUS.md) et [protocole de recette](docs/PLATINUM_RC2_ACCEPTANCE.md). Les statuts et résultats précédents restent historiques.
-
-> **Platinum engineering candidate — NO-GO production.** Start with [PLATINUM_STATUS.md](PLATINUM_STATUS.md). All older statuses, media and metrics below are historical.
-
-> **Current continuation: NO-GO.** Read [NEXT_IMPLEMENTATION_STATUS.md](NEXT_IMPLEMENTATION_STATUS.md) and [new validation guide](docs/RELEASE_VALIDATION_NEXT.md) first. Previous Unified metrics below are historical.
-
-# StageFlow 3.0 — AI Recruitment Intelligence
-## Unified Professional Edition — NO-GO production
-
-**Your talent. Your future. Your flow.**
-
 A student career workspace, recruiter ATS and administration portal. Angular / Spring Boot / MySQL with optional authenticated Python concept matching and bounded PDF OCR. This edition merges Validation Increment (which includes RC3 Consolidated) with selected RC4 stabilization changes. It is not a validated production release.
 
 ## Start here
