@@ -67,3 +67,18 @@
   sf-public-layout .nav .actions { min-inline-size: 0; flex-wrap: wrap; }
   sf-public-layout .nav .container { height: auto; min-height: 64px; padding-block: 6px; }
 }
+@media (max-width: 560px) {
+  sf-insights sf-chart {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  sf-insights sf-chart .chart > div,
+  sf-insights sf-chart canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
